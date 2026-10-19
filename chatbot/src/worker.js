@@ -86,6 +86,9 @@ function htmlToText(html) {
   return body
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '')
+    // 링크는 주소까지 남깁니다. 그래야 챗봇이 지도나 영상 링크를 안내할 수 있습니다.
+    .replace(/<a\b[^>]*href="(https?:\/\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi,
+      (m, href, inner) => `${inner} (${href})`)
     .replace(/<\/(p|div|li|h\d|tr|section|details|summary|figcaption)>/gi, '\n')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
