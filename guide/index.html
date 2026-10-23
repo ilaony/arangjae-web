@@ -157,6 +157,15 @@
     }
     .quick .ico { font-size: 1.22rem; line-height: 1; }
     .quick a:active, .quick button:active { background: #f3efe9; }
+    .nbcard { display: flex; align-items: center; gap: 14px; margin: -12px 0 26px; padding: 15px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); text-decoration: none; }
+    .nbcard.inset { margin: 0 0 14px; }
+    .langnote { margin: -12px 0 26px; padding: 12px 16px; border-radius: var(--radius); background: #f3efe9; color: var(--body); font-size: .9rem; line-height: 1.6; }
+    .nbcard .ico { font-size: 1.5rem; line-height: 1; }
+    .nbcard .txt { flex: 1; display: flex; flex-direction: column; }
+    .nbcard b { font-size: 1rem; }
+    .nbcard small { color: var(--muted); font-size: .85rem; }
+    .nbcard .go { color: var(--muted); font-size: 1.3rem; }
+    .nbcard:active { background: #f3efe9; }
     .quick button.done { background: var(--ink); border-color: var(--ink); color: #fff; }
 
     /* ---------- section nav ---------- */
@@ -477,7 +486,11 @@
       var l = null;
       try { l = localStorage.getItem('arangjae-guide-lang'); } catch (e) { }
       if (l !== 'ko' && l !== 'en') {
-        l = (navigator.language || 'en').toLowerCase().indexOf('ko') === 0 ? 'ko' : 'en';
+        // 메인·동네 가이드에서 고른 언어(4개 국어)를 이어받고, 없으면 브라우저 언어를 따릅니다.
+        // 이 가이드는 한/영만 있으므로 일본어·중국어는 영어로 보여 줍니다.
+        var site = null;
+        try { site = localStorage.getItem('arangjae-lang'); } catch (e) { }
+        l = (site || navigator.language || 'en').toLowerCase().indexOf('ko') === 0 ? 'ko' : 'en';
       }
       document.documentElement.setAttribute('data-lang', l);
       document.documentElement.setAttribute('lang', l);
@@ -548,6 +561,19 @@
         <span class="ko">문의하기</span><span class="en">Contact us</span>
       </a>
     </nav>
+
+    <p class="langnote" id="langNote" hidden></p>
+
+    <a class="nbcard ko" href="../neighborhood/#ko">
+      <span class="ico">🚶</span>
+      <span class="txt"><b>동네 가이드</b><small>걸어서 가는 시장, 냉면 노포, 산책 코스</small></span>
+      <span class="go">›</span>
+    </a>
+    <a class="nbcard en" href="../neighborhood/#en">
+      <span class="ico">🚶</span>
+      <span class="txt"><b>Neighborhood Guide</b><small>Markets, old noodle houses and walks nearby</small></span>
+      <span class="go">›</span>
+    </a>
 
     <nav class="secnav">
       <a href="#directions"><span class="ko">오시는 길</span><span class="en">Directions</span></a>
@@ -1022,6 +1048,16 @@
     <details class="sec" id="nearby">
       <summary><span class="ico">🍽️</span><span class="ko">주변 정보</span><span class="en">Nearby</span></summary>
       <div class="sec-body">
+      <a class="nbcard inset ko" href="../neighborhood/#ko">
+        <span class="ico">🚶</span>
+        <span class="txt"><b>동네 가이드</b><small>걸어서 가는 시장, 냉면 노포, 산책 코스</small></span>
+        <span class="go">›</span>
+      </a>
+      <a class="nbcard inset en" href="../neighborhood/#en">
+        <span class="ico">🚶</span>
+        <span class="txt"><b>Neighborhood Guide</b><small>Markets, old noodle houses and walks nearby</small></span>
+        <span class="go">›</span>
+      </a>
 
         <details class="sub">
           <summary>🍚 <span class="ko">식당</span><span class="en">Restaurants</span></summary>
@@ -1473,7 +1509,7 @@
 
     <form class="chat-form" id="chatForm">
       <textarea id="chatInput" rows="1" maxlength="1000" autocomplete="off"
-        data-ph-ko="궁금한 점을 입력하세요" data-ph-en="Type your question"></textarea>
+        data-ph-ko="궁금한 점을 입력하세요" data-ph-en="Type your question (日本語・中文 OK)"></textarea>
       <button type="submit" class="chat-send" id="chatSend" aria-label="Send">↑</button>
     </form>
     <div class="chat-note">
@@ -1566,6 +1602,23 @@
          예: 'https://arangjae-chat.내계정.workers.dev' */
       var CHAT_ENDPOINT = 'https://arangjae-chat.ilaony.workers.dev';
 
+      // 일본어·중국어 게스트: 이 가이드는 한/영뿐이라 안내 한 줄을 보여 주고,
+      // 동네 가이드(4개 국어)는 그 언어로 열리게 합니다.
+      (function cjkGuests() {
+        var site = null;
+        try { site = localStorage.getItem('arangjae-lang'); } catch (e) { }
+        var pref = (site === 'ja' || site === 'zh') ? site : (navigator.language || '').toLowerCase().slice(0, 2);
+        var NOTE = {
+          ja: 'このガイドは英語と韓国語でご案内しています。わからないことは、右下の 💬 チャットで日本語でも質問できます。',
+          zh: '本指南提供英文和韩文版本。如有疑问，可点击右下角的 💬 聊天，用中文提问。'
+        };
+        if (!NOTE[pref]) return;
+        var note = document.getElementById('langNote');
+        note.textContent = NOTE[pref];
+        note.hidden = false;
+        document.querySelectorAll('a.nbcard.en').forEach(function (a) { a.href = '../neighborhood/#' + pref; });
+      })();
+
       (function chatbot() {
         if (!CHAT_ENDPOINT) return; /* 주소가 없으면 아예 표시하지 않음 */
 
@@ -1605,7 +1658,7 @@
         function greet() {
           log.innerHTML = '';
           bubble('bot', lang() === 'en'
-            ? 'Hello! Ask me anything about your stay — check-in, luggage, appliances, the neighbourhood.'
+            ? 'Hello! Ask me anything about your stay — check-in, luggage, appliances, the neighbourhood. You can also ask in 日本語 or 中文.'
             : '안녕하세요! 숙소에 관해 궁금한 점을 물어보세요. 체크인, 짐 보관, 가전 사용법, 주변 정보 모두 답해 드립니다.');
 
           var wrap = document.createElement('div');

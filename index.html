@@ -1,302 +1,405 @@
 <!DOCTYPE html>
 <html lang="ko">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>아랑재 Arangjae Hostel</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>아랑재 Arangjae Hostel · 서울 오장동</title>
+<meta name="description" content="머무는 것만으로 쉬어지는 곳. 서울 중구 오장동, 나무와 마루가 있는 아랑재. 2층 아라, 3층 마루.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="아랑재 Arangjae Hostel">
+<meta property="og:description" content="머무는 것만으로 쉬어지는 곳, 아랑재에서 느린 하루를 선물하세요.">
+<meta property="og:image" content="https://arangjae.com/photos/maru3f_e.jpg">
+<meta property="og:url" content="https://arangjae.com/">
+<link rel="icon" href="photos/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F1F1EE; --surface:#FFFFFF; --ink:#24272B; --ink-soft:#5E6168;
+  --oak:#A06C38; --oak-soft:#E9DCCB; --pine:#46644A; --line:#D8D5CE;
+  --serif:"Gowun Batang","Noto Serif KR","Songti SC","Hiragino Mincho ProN",serif;
+  --sans:"Gowun Dodum","Apple SD Gothic Neo","Noto Sans KR","PingFang SC","Hiragino Sans",system-ui,sans-serif;
+  --logo-filter:none;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1A1B1D; --surface:#232528; --ink:#ECEAE6; --ink-soft:#A9A7A2;
+    --oak:#D39C62; --oak-soft:#3A3027; --pine:#94BC97; --line:#3A3C40;
+    --logo-filter:invert(1);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1A1B1D; --surface:#232528; --ink:#ECEAE6; --ink-soft:#A9A7A2;
+  --oak:#D39C62; --oak-soft:#3A3027; --pine:#94BC97; --line:#3A3C40;
+  --logo-filter:invert(1);
+  color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 108px);scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+img{max-width:100%;display:block}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--oak);outline-offset:3px;border-radius:4px}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
 
-    body {
-      font-family: 'Georgia', 'Noto Serif KR', serif;
-      background-color: #faf8f5;
-      color: #3a3a3a;
-    }
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 6px}
+.mark{font-family:var(--serif);font-weight:700;font-size:20px;letter-spacing:.02em;text-decoration:none}
+.mark img{height:38px;width:auto;filter:var(--logo-filter)}
+.langs{display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.langs button{border:0;background:none;padding:4px 10px;border-radius:999px;font-size:13px;cursor:pointer;color:var(--ink-soft)}
+.langs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap;text-decoration:none;font-size:14px;color:var(--ink-soft);padding-bottom:3px;border-bottom:2px solid transparent}
+.nav a.on{color:var(--ink);border-color:var(--oak)}
 
-    /* Header */
-    header {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 40px 20px 30px;
-      background-color: #fff;
-      border-bottom: 1px solid #e8e0d8;
-    }
+/* hero */
+.hero{margin-top:16px}
+.hero img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px}
+.hero-text{padding:26px 0 8px;text-align:center}
+.hero .logo{width:150px;aspect-ratio:auto;border-radius:0;margin:0 auto 18px;filter:var(--logo-filter)}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(26px,7vw,36px);line-height:1.35;margin:0 0 8px}
+.hero .sub{color:var(--ink-soft);margin:0}
+.poem{font-family:var(--serif);color:var(--ink-soft);text-align:center;margin:22px 0 0;line-height:1.9}
+.name-gloss{display:flex;gap:28px;margin:30px 0 6px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.name-gloss div{flex:1}
+.name-gloss b{display:block;font-family:var(--serif);font-size:34px;line-height:1;color:var(--oak);margin-bottom:8px;font-weight:700}
+.name-gloss span{font-size:14px;color:var(--ink-soft)}
 
-    /* Language Toggle */
-    .lang-toggle {
-      position: absolute;
-      top: 20px;
-      right: 24px;
-      display: flex;
-      border: 1px solid #d5cec6;
-      border-radius: 20px;
-      overflow: hidden;
-    }
+section{padding:44px 0 8px}
+h2{font-family:var(--serif);font-weight:700;font-size:26px;line-height:1.3;margin:0 0 10px}
+h3{font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.35;margin:0}
+.lead{color:var(--ink-soft);margin:0 0 20px}
+p{margin:0 0 14px}
 
-    .lang-toggle button {
-      padding: 6px 14px;
-      font-size: 0.8rem;
-      font-family: inherit;
-      border: none;
-      cursor: pointer;
-      background: transparent;
-      color: #8a7e72;
-      transition: background 0.2s, color 0.2s;
-    }
+/* gallery */
+.gallery{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;margin:18px -20px 6px;padding:0 20px 6px;scrollbar-width:thin}
+.gallery figure{flex:0 0 78%;margin:0;scroll-snap-align:start}
+.gallery img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:4px}
+.gallery figcaption{font-size:13px;color:var(--ink-soft);padding-top:6px}
 
-    .lang-toggle button.active {
-      background: #3a3a3a;
-      color: #fff;
-    }
+/* rooms */
+.room{background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:18px}
+.room img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.room-body{padding:18px 18px 20px}
+.room-head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.room-head h3{font-size:24px}
+.room-head span{font-size:14px;color:var(--oak)}
+.room .tagline{font-family:var(--serif);margin:0 0 10px}
+.room .detail{font-size:15px;color:var(--ink-soft);margin:0 0 16px}
+.book{display:flex;gap:8px;flex-wrap:wrap}
+.book a{flex:1 1 auto;text-align:center;font-size:14px;text-decoration:none;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.book a:hover{border-color:var(--oak)}
 
-    .lang-toggle button:not(.active):hover {
-      background: #f0ece7;
-    }
+/* neighborhood teaser */
+.peek{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;margin:4px -20px 18px;padding:0 20px 6px;scrollbar-width:thin}
+.peek a{flex:0 0 44%;scroll-snap-align:start;text-decoration:none}
+.peek img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:4px}
+.peek b{display:block;font-weight:400;margin-top:6px}
+.peek span{font-size:13px;color:var(--oak)}
+.credit{font-size:11px;color:var(--ink-soft);margin:-8px 0 18px}
+.cta{display:block;text-align:center;text-decoration:none;font-family:var(--serif);font-weight:700;padding:14px 18px;border-radius:6px;background:var(--ink);color:var(--bg)}
 
-    .logo {
-      width: 140px;
-      height: auto;
-      margin-bottom: 16px;
-    }
-
-    .header-title {
-      text-align: center;
-    }
-
-    .header-title .kr {
-      font-size: 2rem;
-      font-weight: 700;
-      letter-spacing: 0.3em;
-      color: #2c2c2c;
-    }
-
-    .header-title .en {
-      font-size: 0.95rem;
-      font-weight: 400;
-      letter-spacing: 0.25em;
-      color: #8a7e72;
-      margin-top: 4px;
-      text-transform: uppercase;
-    }
-
-    /* Tagline */
-    .tagline {
-      text-align: center;
-      padding: 50px 20px 10px;
-      max-width: 700px;
-      margin: 0 auto;
-    }
-
-    .tagline .main-copy {
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: #2c2c2c;
-      line-height: 1.8;
-      letter-spacing: 0.05em;
-      margin-bottom: 14px;
-    }
-
-    .tagline .sub-copy {
-      font-size: 0.95rem;
-      color: #8a7e72;
-      line-height: 1.9;
-      letter-spacing: 0.02em;
-    }
-
-    /* Room Description */
-    .room-desc {
-      text-align: center;
-      font-size: 0.88rem;
-      color: #8a7e72;
-      line-height: 1.7;
-      padding: 4px 24px 10px;
-      letter-spacing: 0.01em;
-    }
-
-    /* Rooms Section */
-    .rooms {
-      display: flex;
-      justify-content: center;
-      gap: 40px;
-      padding: 50px 40px;
-      max-width: 1200px;
-      margin: 0 auto;
-      flex-wrap: wrap;
-    }
-
-    .room-card {
-      flex: 1;
-      min-width: 300px;
-      max-width: 540px;
-      background: #fff;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-    }
-
-    .room-card img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .room-name {
-      text-align: center;
-      font-size: 1.2rem;
-      font-weight: 600;
-      padding: 18px 0 6px;
-      letter-spacing: 0.1em;
-      color: #2c2c2c;
-    }
-
-    /* Booking Links */
-    .booking-links {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      padding: 14px 20px 22px;
-    }
-
-    .booking-links a {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 18px;
-      border-radius: 24px;
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 500;
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-
-    .booking-links a:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-
-    .btn-airbnb {
-      background-color: #FF5A5F;
-      color: #fff;
-    }
-
-    .btn-booking {
-      background-color: #003B95;
-      color: #fff;
-    }
-
-    .btn-naver {
-      background-color: #03C75A;
-      color: #fff;
-    }
-
-    /* Footer */
-    footer {
-      text-align: center;
-      padding: 30px 20px;
-      font-size: 0.8rem;
-      color: #aaa;
-      border-top: 1px solid #e8e0d8;
-    }
-
-    /* Responsive */
-    @media (max-width: 720px) {
-      .rooms {
-        flex-direction: column;
-        align-items: center;
-        gap: 30px;
-        padding: 30px 16px;
-      }
-
-      .header-title .kr {
-        font-size: 1.5rem;
-      }
-
-      .booking-links {
-        flex-wrap: wrap;
-      }
-    }
-  </style>
+/* location */
+.info-list{margin:8px 0 0;padding:0}
+.info-list div{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.info-list dt{color:var(--ink-soft);font-size:14px}
+.info-list dd{margin:0}
+.times{display:flex;gap:12px;margin:20px 0 6px}
+.times div{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.times span{display:block;font-size:13px;color:var(--ink-soft)}
+.times b{font-family:var(--serif);font-size:28px;font-weight:700}
+.copy{margin-top:10px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
+.maps{display:flex;gap:8px;flex-wrap:wrap}
+.maps a{font-size:13px;text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.maps a:hover{border-color:var(--oak)}
+footer{padding:48px 0 40px;color:var(--ink-soft);font-size:13px;text-align:center}
+footer img{width:120px;height:120px;object-fit:cover;border-radius:50%;margin:0 auto 14px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+</style>
 </head>
-
 <body>
-
-  <header>
-    <div class="lang-toggle">
-      <button class="active" onclick="setLang('ko')">KR</button>
-      <button onclick="setLang('en')">EN</button>
-    </div>
-    <img src="arangjae_logo2.jpeg" alt="아랑재 로고" class="logo">
-  </header>
-
-  <section class="tagline">
-    <p class="main-copy" data-lang
-      data-ko="머무는 것만으로 쉬어지는 곳,<br>아랑재에서 느린 하루를 선물하세요."
-      data-en="A place where rest finds you.<br>Gift yourself a slow day at Arangjae.">
-    </p>
-    <p class="sub-copy" data-lang
-      data-ko="따뜻한 나무결 아래 가족과 함께하는 아침,<br>고요한 빛이 스미는 마루 위의 사색.<br>일상에서 한 발짝 물러나, 나만의 시간을 만나는 곳."
-      data-en="A warm morning with family under soft wooden tones,<br>quiet light settling on the maru for a moment of reflection.<br>Step away from the everyday and find time for yourself.">
-    </p>
-  </section>
-
-  <section class="rooms">
-    <!-- 아라 (2층) -->
-    <div class="room-card">
-      <img src="web2f.png" alt="아라 (2층)">
-      <div class="room-name" data-lang data-ko="아라 (2층)" data-en="Ara (2F)"></div>
-      <p class="room-desc" data-lang
-        data-ko="온기 가득한 우드톤 공간에서<br>사랑하는 사람들과 나누는 소소한 일상"
-        data-en="Simple joys shared with loved ones<br>in a warm, wood-toned space"></p>
-      <div class="booking-links">
-        <a href="https://www.airbnb.co.kr/rooms/1649288534400052206?unique_share_id=3ec8e765-0502-49b8-a327-0a3bf6220aba&viralityEntryPoint=1&s=76"
-          target="_blank" class="btn-airbnb">Airbnb</a>
-        <a href="https://www.booking.com/Share-4AtHsR" target="_blank" class="btn-booking">Booking.com</a>
-        <a href="https://search.naver.com/p/crd/rd?m=1&px=487&py=490&sx=487&sy=490&vw=1306&vh=725&bw=728&bh=564&bx=414&by=337&p=jOzQndqo6DssslF%2FLqV-206604&q=아랑재&ie=utf8&rev=1&ssc=tab.nx.all&f=nexearch&w=nexearch&s=J7xdvejZkTpl1w1TBQcVk9EZ&time=1776082871367&abt=%5B%7B%22eid%22%3A%22N-AD-RANK-26-PWLSHP%22%2C%22vid%22%3A%224%22%7D%2C%7B%22eid%22%3A%22NX-TAB-VDO-26%22%2C%22vid%22%3A%226%22%7D%2C%7B%22eid%22%3A%22NS-NPS-RANK-26%22%2C%22vid%22%3A%225%22%7D%5D&a=loc_plc.tit&r=2&i=2049206837&u=https%3A%2F%2Fmap.naver.com%2Fp%2Fsearch%2F%25EC%2595%2584%25EB%259E%2591%25EC%259E%25AC%2Fplace%2F2049206837%3FplacePath%3D%253Fbk_query%253D%2525EC%252595%252584%2525EB%25259E%252591%2525EC%25259E%2525AC%2526entry%253Dpll%2526from%253Dnx%2526fromNxList%253Dtrue%26placeSearchOption%3Dbk_query%253D%2525EC%252595%252584%2525EB%25259E%252591%2525EC%25259E%2525AC%2526entry%253Dpll%2526fromNxList%253Dtrue%2526x%253D127.046434%2526y%253D37.483742%26searchType%3Dplace&cr=1"
-          target="_blank" class="btn-naver">네이버플레이스</a>
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <a class="mark" href="#about"><img src="photos/logo.png" alt="아랑재 Arangjae"></a>
+      <div class="langs" role="group" aria-label="Language">
+        <button data-lang="ko">한국어</button><button data-lang="en">EN</button><button data-lang="zh">中文</button><button data-lang="ja">日本語</button>
       </div>
     </div>
+    <nav class="nav" id="nav"></nav>
+  </div>
+</header>
 
-    <!-- 마루 (3층) -->
-    <div class="room-card">
-      <img src="web3f.png" alt="마루 (3층)">
-      <div class="room-name" data-lang data-ko="마루 (3층)" data-en="Maru (3F)"></div>
-      <p class="room-desc" data-lang
-        data-ko="고요한 빛이 내려앉는 마루 위에서<br>오롯이 나에게 집중하는 시간"
-        data-en="On the maru where quiet light settles,<br>a moment to focus solely on yourself"></p>
-      <div class="booking-links">
-        <a href="https://www.airbnb.co.kr/rooms/1649530929908799202?unique_share_id=4805716f-d09f-4657-8f5e-5a5a24391c4e&viralityEntryPoint=1&s=76"
-          target="_blank" class="btn-airbnb">Airbnb</a>
-        <a href="https://www.booking.com/Share-4AtHsR" target="_blank" class="btn-booking">Booking.com</a>
-        <a href="https://search.naver.com/p/crd/rd?m=1&px=487&py=490&sx=487&sy=490&vw=1306&vh=725&bw=728&bh=564&bx=414&by=337&p=jOzQndqo6DssslF%2FLqV-206604&q=아랑재&ie=utf8&rev=1&ssc=tab.nx.all&f=nexearch&w=nexearch&s=J7xdvejZkTpl1w1TBQcVk9EZ&time=1776082871367&abt=%5B%7B%22eid%22%3A%22N-AD-RANK-26-PWLSHP%22%2C%22vid%22%3A%224%22%7D%2C%7B%22eid%22%3A%22NX-TAB-VDO-26%22%2C%22vid%22%3A%226%22%7D%2C%7B%22eid%22%3A%22NS-NPS-RANK-26%22%2C%22vid%22%3A%225%22%7D%5D&a=loc_plc.tit&r=2&i=2049206837&u=https%3A%2F%2Fmap.naver.com%2Fp%2Fsearch%2F%25EC%2595%2584%25EB%259E%2591%25EC%259E%25AC%2Fplace%2F2049206837%3FplacePath%3D%253Fbk_query%253D%2525EC%252595%252584%2525EB%25259E%252591%2525EC%25259E%2525AC%2526entry%253Dpll%2526from%253Dnx%2526fromNxList%253Dtrue%26placeSearchOption%3Dbk_query%253D%2525EC%252595%252584%2525EB%25259E%252591%2525EC%25259E%2525AC%2526entry%253Dpll%2526fromNxList%253Dtrue%2526x%253D127.046434%2526y%253D37.483742%26searchType%3Dplace&cr=1"
-          target="_blank" class="btn-naver">네이버플레이스</a>
+<main class="wrap">
+  <section id="about" style="padding-top:0">
+    <div class="hero">
+      <img src="photos/maru3f_e.jpg" alt="">
+      <div class="hero-text">
+        <img class="logo" src="photos/logo.png" alt="아랑재 Arangjae">
+        <h1 data-t="tagline"></h1>
+        <p class="sub" data-t="taglineSub"></p>
       </div>
     </div>
+    <p class="poem" data-t="poem"></p>
+    <div class="name-gloss">
+      <div><b>아</b><span data-t="glossA"></span></div>
+      <div><b>랑</b><span data-t="glossRang"></span></div>
+    </div>
+    <p data-t="story1"></p>
+    <p data-t="story2"></p>
+    <div class="gallery" id="gallery"></div>
   </section>
 
-  <footer>
-    &copy; 2026 아랑재 Arangjae Hostel
-  </footer>
+  <section id="rooms">
+    <h2 data-t="roomsTitle"></h2>
+    <p class="lead" data-t="roomsLead"></p>
+    <div id="roomList"></div>
+  </section>
 
-  <script>
-    function setLang(lang) {
-      document.querySelectorAll('[data-lang]').forEach(function (el) {
-        el.innerHTML = el.getAttribute('data-' + lang);
-      });
-      document.querySelectorAll('.lang-toggle button').forEach(function (btn) {
-        btn.classList.toggle('active', btn.textContent === (lang === 'ko' ? 'KR' : 'EN'));
-      });
-      document.documentElement.lang = lang;
-    }
-    setLang('ko');
-  </script>
+  <section id="around">
+    <h2 data-t="aroundTitle"></h2>
+    <p class="lead" data-t="aroundLead"></p>
+    <div class="peek" id="peek"></div>
+    <p class="credit" id="peekCredit"></p>
+    <a class="cta" href="neighborhood/" id="guideLink" data-t="aroundCta"></a>
+  </section>
 
+  <section id="location">
+    <h2 data-t="locTitle"></h2>
+    <div class="times">
+      <div><span data-t="checkin"></span><b>16:00</b></div>
+      <div><span data-t="checkout"></span><b>11:00</b></div>
+    </div>
+    <dl class="info-list">
+      <div><dt data-t="addrLabel"></dt><dd><span data-t="addr"></span><br><button class="copy" id="copyBtn" data-t="copy"></button>
+        <div class="maps" style="margin-top:10px" id="homeMaps"></div></dd></div>
+      <div><dt data-t="stationLabel"></dt><dd data-t="stations"></dd></div>
+    </dl>
+  </section>
+</main>
+<footer class="wrap">
+  <img src="photos/plant.jpg" alt="">
+  <div data-t="foot"></div>
+  <div>&copy; 2026 아랑재 Arangjae Hostel</div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const HOME = {lat:37.5640938, lng:127.000592, q:"서울 중구 마른내로12길 7-1"};
+
+const BOOK = {
+ airbnbAra:"https://www.airbnb.co.kr/rooms/1649288534400052206",
+ airbnbMaru:"https://www.airbnb.co.kr/rooms/1649530929908799202",
+ booking:"https://www.booking.com/Share-4AtHsR",
+ naver:"https://map.naver.com/p/entry/place/2049206837"
+};
+
+const UI = {
+ ko:{brand:"아랑재",nav:["소개","객실","동네","오시는 길"],
+  tagline:"머무는 것만으로 쉬어지는 곳",taglineSub:"아랑재에서 느린 하루를 선물하세요.",
+  poem:"따뜻한 나무결 아래 가족과 함께하는 아침,\n고요한 빛이 스미는 마루 위의 사색.\n일상에서 한 발짝 물러나, 나만의 시간을 만나는 곳.",
+  glossA:"아늑함",glossRang:"함께",
+  story1:"아랑재의 ‘아’는 아늑함, ‘랑’은 함께라는 뜻이에요. 낯선 도시를 하루 종일 걷고 돌아와 신발을 벗고 마루에 둘러앉아, 오늘 본 것들을 이야기하는 집을 생각하며 지었어요.",
+  story2:"오장동은 조선시대 한양도성 동남쪽의 생활권이었어요. 지금은 냉면집과 인쇄소, 건어물 시장이 어깨를 맞대고 있는 동네예요. 문을 나서 몇 분만 걸으면 서울의 오래된 골목들이 시작돼요.",
+  roomsTitle:"객실",roomsLead:"2층 아라와 3층 마루는 따로 예약할 수 있어요.",
+  floor2:"2층",floor3:"3층",
+  araName:"아라",araTag:"온기 가득한 우드톤 공간에서 사랑하는 사람들과 나누는 소소한 일상",
+  araDetail:"최대 10명까지 머물 수 있어요. 창이 넓은 코너에 라운지와 주방이 있고, 더블베드 3개가 놓인 큰 방(6인)과 2층 침대 방(4인), 둘로 나뉜 욕실이 있어요.",
+  maruName:"마루",maruTag:"고요한 빛이 내려앉는 마루 위에서 오롯이 나에게 집중하는 시간",
+  maruDetail:"넓은 마루를 중심으로 객실과 욕실이 이어져 있어요. 각자 방에서 쉬다가도 문을 열고 나오면 다시 한자리에 모일 수 있어요.",
+  naverBook:"네이버",
+  aroundTitle:"걸어서 만나는 동네",aroundLead:"오장동은 냉면 골목과 건어물 시장, 청계천이 걸어서 닿는 동네예요. 도보 시간 순서로 정리한 동네 가이드를 준비했어요.",
+  aroundCta:"동네 가이드 보기 →",photoBy:"사진",min:n=>`도보 ${n}분`,
+  locTitle:"오시는 길",checkin:"체크인",checkout:"체크아웃",addrLabel:"주소",addr:"서울 중구 마른내로12길 7-1, 2~3층",
+  copy:"주소 복사",copied:"주소를 복사했어요",
+  stationLabel:"가까운 역",stations:"을지로4가역 (2·5호선) 도보 약 5분<br>동대문역사공원역 (2·4·5호선) 도보 약 9분",
+  naverMap:"네이버 지도",googleMap:"Google 지도",
+  foot:"아랑재 · 서울 중구 오장동"},
+ en:{brand:"Arangjae",nav:["About","Rooms","Neighborhood","Getting here"],
+  tagline:"A place where rest finds you",taglineSub:"Gift yourself a slow day at Arangjae.",
+  poem:"A warm morning with family under soft wooden tones,\nquiet light settling on the maru for a moment of reflection.\nStep away from the everyday and find time for yourself.",
+  glossA:"coziness",glossRang:"together",
+  story1:"In Arangjae, “A” means coziness and “Rang” means together. We built it for travelers who walk a new city all day, come back, take off their shoes and gather on the wooden floor to talk about what they saw.",
+  story2:"Ojang-dong was a residential quarter just inside the southeast walls of Joseon-era Seoul. Today cold-noodle houses, print shops and a dried-seafood market sit side by side here. A few minutes from the door, old Seoul begins.",
+  roomsTitle:"Rooms",roomsLead:"Ara (2F) and Maru (3F) are booked separately.",
+  floor2:"2F",floor3:"3F",
+  araName:"Ara",araTag:"Simple joys shared with loved ones in a warm, wood-toned space",
+  araDetail:"Sleeps up to 10. A lounge and kitchen sit in the wide-windowed corner, with a large room of three double beds (6 guests), a bunk room (4 guests) and two separate bathrooms.",
+  maruName:"Maru",maruTag:"On the maru where quiet light settles, a moment to focus solely on yourself",
+  maruDetail:"Rooms and bathroom open onto a wide wooden floor in the center. Rest in your own room, then step out and gather together again.",
+  naverBook:"Naver",
+  aroundTitle:"The neighborhood on foot",aroundLead:"Cold-noodle alleys, a dried-seafood market and Cheonggyecheon Stream are all a short walk away. Our neighborhood guide lists them by walking time.",
+  aroundCta:"Open the neighborhood guide →",photoBy:"Photos",min:n=>`${n} min walk`,
+  locTitle:"Getting here",checkin:"Check-in",checkout:"Check-out",addrLabel:"Address",addr:"2F–3F, 7-1 Mareunnae-ro 12-gil, Jung-gu, Seoul",
+  copy:"Copy address",copied:"Address copied",
+  stationLabel:"Nearest stations",stations:"Euljiro 4-ga Stn (Line 2, 5), about 5 min walk<br>Dongdaemun History & Culture Park Stn (Line 2, 4, 5), about 9 min walk",
+  naverMap:"Naver Map",googleMap:"Google Maps",
+  foot:"Arangjae · Ojang-dong, Jung-gu, Seoul"},
+ zh:{brand:"Arangjae",nav:["简介","客房","街区","交通"],
+  tagline:"仅仅停留，便是休息",taglineSub:"在Arangjae，送自己慢悠悠的一天。",
+  poem:"在温暖的木纹下与家人共度的早晨，\n静谧光线洒落的木地板上的片刻沉思。\n从日常中退后一步，遇见属于自己的时间。",
+  glossA:"温馨",glossRang:"相聚",
+  story1:"Arangjae（아랑재）的“아（A）”意为温馨，“랑（Rang）”意为相聚。我们希望旅人在陌生的城市走了一整天后回到这里，脱下鞋子，围坐在木地板上，聊聊今天的见闻。",
+  story2:"五壮洞曾是朝鲜时代汉阳都城东南侧的生活区，如今冷面老店、印刷厂和干货市场比邻而居。出门走几分钟，就是首尔的老街巷。",
+  roomsTitle:"客房",roomsLead:"2层Ara与3层Maru可分别预订。",
+  floor2:"2层",floor3:"3层",
+  araName:"Ara",araTag:"在温暖的木质空间里，与所爱之人分享的日常点滴",
+  araDetail:"最多可住10人。宽窗转角处设有休息区和厨房，另有放置三张双人床的大房间（6人）、双层床房间（4人），以及分开的两间浴室。",
+  maruName:"Maru",maruTag:"在静谧光线洒落的木地板上，专注于自己的时光",
+  maruDetail:"客房和浴室围绕中央宽敞的木地板（抹楼）相连。在各自房间休息后，推门而出又能聚在一起。",
+  naverBook:"Naver",
+  aroundTitle:"步行可达的街区",aroundLead:"冷面胡同、干货市场和清溪川都在步行范围内。我们按步行时间整理了一份街区指南。",
+  aroundCta:"查看街区指南 →",photoBy:"照片",min:n=>`步行约${n}分钟`,
+  locTitle:"交通指南",checkin:"入住",checkout:"退房",addrLabel:"地址",addr:"首尔市中区 Mareunnae-ro 12-gil 7-1，2~3层",
+  copy:"复制地址",copied:"地址已复制",
+  stationLabel:"最近地铁站",stations:"乙支路4街站（2・5号线）步行约5分钟<br>东大门历史文化公园站（2・4・5号线）步行约9分钟",
+  naverMap:"Naver 地图",googleMap:"Google 地图",
+  foot:"Arangjae · 首尔中区五壮洞"},
+ ja:{brand:"アランジェ",nav:["紹介","客室","まち","アクセス"],
+  tagline:"泊まるだけで、ほっとできる場所",taglineSub:"アランジェで、ゆっくり流れる一日を。",
+  poem:"あたたかな木目の下で家族と迎える朝、\n静かな光が差し込むマルでのひととき。\n日常から一歩離れて、自分だけの時間に出会う場所。",
+  glossA:"ぬくもり",glossRang:"いっしょに",
+  story1:"アランジェ（아랑재）の「ア」はぬくもり、「ラン」はいっしょに、という意味です。見知らぬ街を一日中歩いて帰ってきたら、靴を脱いでマル（板の間）に集まり、今日見たものを語り合う。そんな家を思い描いてつくりました。",
+  story2:"五壮洞は朝鮮時代、漢陽都城の南東にあった暮らしの町。今は冷麺の老舗と印刷所、干物市場が肩を並べています。玄関を出て数分歩けば、ソウルの古い路地が始まります。",
+  roomsTitle:"客室",roomsLead:"2階のアラと3階のマルは別々にご予約いただけます。",
+  floor2:"2階",floor3:"3階",
+  araName:"アラ",araTag:"ぬくもりあふれる木の空間で、大切な人と分かち合うささやかな日常",
+  araDetail:"最大10名まで宿泊できます。窓の広い角にラウンジとキッチン、ダブルベッド3台の大部屋（6名）、二段ベッドの部屋（4名）、分かれた2つのバスルームがあります。",
+  maruName:"マル",maruTag:"静かな光が降りるマルの上で、自分だけに向き合う時間",
+  maruDetail:"中央の広い板の間を囲むように客室とバスルームがつながっています。それぞれの部屋でくつろぎ、扉を開ければまたひとつの場所に集まれます。",
+  naverBook:"Naver",
+  aroundTitle:"歩いて出会うまち",aroundLead:"冷麺の路地、干物市場、清渓川まで、どこも歩いてすぐ。徒歩時間順にまとめたまち歩きガイドをご用意しました。",
+  aroundCta:"まち歩きガイドを見る →",photoBy:"写真",min:n=>`徒歩約${n}分`,
+  locTitle:"アクセス",checkin:"チェックイン",checkout:"チェックアウト",addrLabel:"住所",addr:"ソウル市中区 Mareunnae-ro 12-gil 7-1, 2〜3階",
+  copy:"住所をコピー",copied:"住所をコピーしました",
+  stationLabel:"最寄り駅",stations:"乙支路4街駅（2・5号線）徒歩約5分<br>東大門歴史文化公園駅（2・4・5号線）徒歩約9分",
+  naverMap:"Naver Map",googleMap:"Google マップ",
+  foot:"アランジェ · ソウル中区五壮洞"}
+};
+
+const GALLERY = [
+ {k:"lounge2f_a",c:{ko:"아라 · 라운지",en:"Ara · Lounge",zh:"Ara · 休息区",ja:"アラ · ラウンジ"}},
+ {k:"kitchen2f",c:{ko:"아라 · 주방",en:"Ara · Kitchen",zh:"Ara · 厨房",ja:"アラ · キッチン"}},
+ {k:"room_bunk",c:{ko:"아라 · 2층 침대 방",en:"Ara · Bunk room",zh:"Ara · 双层床房",ja:"アラ · 二段ベッドの部屋"}},
+ {k:"maru3f_d",c:{ko:"마루 · 가운데 마루",en:"Maru · The central maru",zh:"Maru · 中央木地板",ja:"マル · 中央の板の間"}},
+ {k:"maru3f_c",c:{ko:"마루 · 창가 좌식 공간",en:"Maru · Floor seating by the window",zh:"Maru · 窗边席地座位",ja:"マル · 窓辺の座卓"}},
+ {k:"room_twin_a",c:{ko:"객실",en:"Guest room",zh:"客房",ja:"客室"}},
+ {k:"room_twin_b",c:{ko:"트윈 객실",en:"Twin room",zh:"双床房",ja:"ツインルーム"}},
+ {k:"exterior",c:{ko:"아랑재 건물 외관",en:"The building",zh:"建筑外观",ja:"建物の外観"}}
+];
+
+const PEEK = [
+ {id:"jungbu",min:3,photo:"place_jungbu",by:"UniCon",lic:"CC BY-SA 4.0",name:{ko:"중부시장",en:"Jungbu Market",zh:"中部市场",ja:"中部市場"}},
+ {id:"cheonggye",min:8,photo:"place_cheonggye",by:"Basile Morin",lic:"CC BY-SA 4.0",name:{ko:"청계천",en:"Cheonggyecheon",zh:"清溪川",ja:"清渓川"}},
+ {id:"gwangjang",min:10,photo:"place_gwangjang",by:"Bgag",lic:"CC0",name:{ko:"광장시장",en:"Gwangjang Market",zh:"广藏市场",ja:"広蔵市場"}},
+ {id:"ddp",min:12,photo:"place_ddp",by:"lumoplank",lic:"CC0",name:{ko:"DDP",en:"DDP",zh:"DDP",ja:"DDP"}},
+ {id:"heungin",min:15,photo:"place_heungin",by:"TealAlligator",lic:"CC BY-SA 4.0",name:{ko:"흥인지문",en:"Heunginjimun Gate",zh:"兴仁之门",ja:"興仁之門"}},
+ {id:"jongmyo",min:20,photo:"place_jongmyo",by:"Cultural Heritage Administration",lic:"KOGL Type 1",name:{ko:"종묘",en:"Jongmyo Shrine",zh:"宗庙",ja:"宗廟"}}
+];
+
+const SECTIONS = ["about","rooms","around","location"];
+let lang = "ko";
+try{ const s = localStorage.getItem("arangjae-lang"); if(s && UI[s]) lang = s; }catch(e){}
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function roomHTML(r, t){
+  return `<article class="room">
+    <img src="photos/${r.img}" alt="${esc(t[r.key+"Name"])}" loading="lazy">
+    <div class="room-body">
+      <div class="room-head"><h3>${esc(t[r.key+"Name"])}</h3><span>${esc(t[r.floor])}</span></div>
+      <p class="tagline">${esc(t[r.key+"Tag"])}</p>
+      <p class="detail">${esc(t[r.key+"Detail"])}</p>
+      <div class="book">
+        <a href="${r.airbnb}" target="_blank" rel="noopener">Airbnb</a>
+        <a href="${BOOK.booking}" target="_blank" rel="noopener">Booking.com</a>
+        <a href="${BOOK.naver}" target="_blank" rel="noopener">${esc(t.naverBook)}</a>
+      </div>
+    </div>
+  </article>`;
+}
+
+function render(){
+  const t = UI[lang];
+  document.documentElement.lang = lang==="zh" ? "zh-Hans" : lang;
+  document.querySelectorAll("[data-t]").forEach(el=>{
+    const v = t[el.dataset.t];
+    if(typeof v !== "string") return;
+    if(el.dataset.t==="stations" || el.dataset.t==="poem") el.innerHTML = esc(v).replace(/\n/g,"<br>").replace(/&lt;br&gt;/g,"<br>");
+    else el.textContent = v;
+  });
+  document.querySelectorAll(".langs button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.lang===lang));
+  $("#nav").innerHTML = SECTIONS.map((id,i)=>`<a href="#${id}" data-sec="${id}">${esc(t.nav[i])}</a>`).join("");
+
+  $("#gallery").innerHTML = GALLERY.map(g=>`<figure><img src="photos/${g.k}.jpg" alt="${esc(g.c[lang])}" loading="lazy"><figcaption>${esc(g.c[lang])}</figcaption></figure>`).join("");
+
+  $("#roomList").innerHTML = [
+    {key:"ara",floor:"floor2",img:"ara.jpg",airbnb:BOOK.airbnbAra},
+    {key:"maru",floor:"floor3",img:"maru.jpg",airbnb:BOOK.airbnbMaru}
+  ].map(r=>roomHTML(r,t)).join("");
+
+  const hash = lang==="ko" ? "" : "#"+lang;
+  $("#peek").innerHTML = PEEK.map(p=>`<a href="neighborhood/#p-${p.id}"><img src="photos/${p.photo}.jpg" alt="" loading="lazy"><b>${esc(p.name[lang])}</b><span>${esc(t.min(p.min))}</span></a>`).join("");
+  $("#peekCredit").textContent = t.photoBy + ": " + PEEK.map(p=>`${p.name[lang]} ${p.by} (${p.lic})`).join(" · ") + " · Wikimedia Commons";
+  $("#guideLink").href = "neighborhood/" + hash;
+
+  const naver = "https://map.naver.com/p/search/" + encodeURIComponent(HOME.q);
+  const google = "https://www.google.com/maps/search/?api=1&query=" + HOME.lat + "," + HOME.lng;
+  $("#homeMaps").innerHTML = `<a href="${naver}" target="_blank" rel="noopener">${esc(t.naverMap)}</a><a href="${google}" target="_blank" rel="noopener">${esc(t.googleMap)}</a>`;
+  observe();
+}
+
+document.querySelectorAll(".langs button").forEach(b=>b.addEventListener("click",()=>{
+  lang = b.dataset.lang;
+  try{ localStorage.setItem("arangjae-lang", lang); }catch(e){}
+  render();
+}));
+
+$("#copyBtn").addEventListener("click", async ()=>{
+  const text = HOME.q;
+  let ok = false;
+  try{ await navigator.clipboard.writeText(text); ok = true; }catch(e){
+    try{ const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); ok=document.execCommand("copy"); ta.remove(); }catch(_){}
+  }
+  const toast = $("#toast"); toast.textContent = ok ? UI[lang].copied : text;
+  toast.classList.add("show"); setTimeout(()=>toast.classList.remove("show"), 1800);
+});
+
+let io;
+function observe(){
+  if(io) io.disconnect();
+  if(!("IntersectionObserver" in window)) return;
+  io = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        document.querySelectorAll("#nav a").forEach(a=>{
+          const on = a.dataset.sec===e.target.id; a.classList.toggle("on",on);
+          if(on){ const n=$("#nav"); n.scrollLeft = a.offsetLeft - 20; }
+        });
+      }
+    });
+  },{rootMargin:"-40% 0px -55% 0px"});
+  SECTIONS.forEach(id=>{ const el=document.getElementById(id); if(el) io.observe(el); });
+}
+
+// language from link: #en, #zh, #ja, #ko
+const h = (location.hash||"").slice(1);
+if(UI[h]){ lang = h; try{ localStorage.setItem("arangjae-lang", lang); }catch(e){} }
+render();
+</script>
 </body>
-
 </html>

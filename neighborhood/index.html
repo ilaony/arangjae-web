@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오장동 동네 가이드 · 아랑재 Arangjae</title>
+<meta name="description" content="아랑재에서 걸어서 만나는 오장동과 을지로: 도보 시간, 시장, 냉면 노포, 산책 코스.">
+<link rel="icon" href="../photos/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F1F1EE; --surface:#FFFFFF; --ink:#24272B; --ink-soft:#5E6168;
+  --oak:#A06C38; --oak-soft:#E9DCCB; --pine:#46644A; --line:#D8D5CE;
+  --serif:"Gowun Batang","Noto Serif KR","Songti SC","Hiragino Mincho ProN",serif;
+  --sans:"Gowun Dodum","Apple SD Gothic Neo","Noto Sans KR","PingFang SC","Hiragino Sans",system-ui,sans-serif;
+  --logo-filter:none;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1A1B1D; --surface:#232528; --ink:#ECEAE6; --ink-soft:#A9A7A2;
+    --oak:#D39C62; --oak-soft:#3A3027; --pine:#94BC97; --line:#3A3C40;
+    --logo-filter:invert(1);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1A1B1D; --surface:#232528; --ink:#ECEAE6; --ink-soft:#A9A7A2;
+  --oak:#D39C62; --oak-soft:#3A3027; --pine:#94BC97; --line:#3A3C40;
+    --logo-filter:invert(1);
+  color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 108px);scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+img{max-width:100%;display:block}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--oak);outline-offset:3px;border-radius:4px}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 6px}
+.mark{font-family:var(--serif);font-weight:700;font-size:20px;letter-spacing:.02em;text-decoration:none}
+.mark img{height:38px;width:auto;filter:var(--logo-filter)}
+.langs{display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.langs button{border:0;background:none;padding:4px 10px;border-radius:999px;font-size:13px;cursor:pointer;color:var(--ink-soft)}
+.langs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap;text-decoration:none;font-size:14px;color:var(--ink-soft);padding-bottom:3px;border-bottom:2px solid transparent}
+.nav a.on{color:var(--ink);border-color:var(--oak)}
+
+/* intro */
+.intro{padding:28px 0 0}
+.intro h1{font-family:var(--serif);font-weight:700;font-size:clamp(28px,7.5vw,38px);line-height:1.25;margin:0 0 6px}
+.intro .sub{color:var(--ink-soft);margin:0}
+.home-link{display:inline-block;margin-top:14px;font-size:14px;color:var(--oak);text-decoration:none}
+
+section{padding:44px 0 8px}
+h2{font-family:var(--serif);font-weight:700;font-size:26px;line-height:1.3;margin:0 0 10px}
+h3{font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.35;margin:0}
+.lead{color:var(--ink-soft);margin:0 0 20px}
+p{margin:0 0 14px}
+
+
+/* walking ruler — the signature element */
+.ruler{position:relative;margin:24px 0 8px;padding-left:64px}
+.ruler::before{content:"";position:absolute;left:44px;top:6px;bottom:6px;width:6px;border-radius:3px;
+  background:repeating-linear-gradient(to bottom,var(--oak) 0 1px,transparent 1px 12px),var(--oak-soft)}
+.r-home{position:relative;font-family:var(--serif);font-weight:700;padding:0 0 4px}
+.r-home::before{content:"";position:absolute;left:-26px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--oak)}
+.r-row{position:relative;display:block;text-decoration:none;padding:4px 0}
+.r-row .m{position:absolute;left:-64px;width:36px;text-align:right;font-size:13px;color:var(--oak);top:6px;font-variant-numeric:tabular-nums}
+.r-row::before{content:"";position:absolute;left:-24px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--oak)}
+.r-row.food::before{border-color:var(--pine)}
+.r-row .nm{font-size:16px}
+.r-row .kind{font-size:12px;color:var(--ink-soft);margin-left:6px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--ink-soft);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--oak);margin-right:6px;vertical-align:-1px}
+.legend i.f{border-color:var(--pine)}
+.note{font-size:14px;color:var(--ink-soft);background:var(--surface);border-left:3px solid var(--oak);padding:12px 14px;margin:18px 0 0;border-radius:0 4px 4px 0}
+
+/* place entries */
+.places{margin-top:8px}
+.place{padding:22px 0;border-bottom:1px solid var(--line)}
+.place:last-child{border-bottom:0}
+.place-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.walk{flex:none;font-size:13px;color:var(--oak);white-space:nowrap}
+.food .walk{color:var(--pine)}
+.place .orig{font-size:13px;color:var(--ink-soft);margin:-2px 0 8px}
+.place p{margin:0 0 10px}
+.place .info{font-size:14px;color:var(--ink-soft);margin-bottom:12px}
+.place figure{margin:4px 0 12px;position:relative}
+.place figure img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:4px;background:var(--line)}
+.place .tag{position:absolute;left:8px;top:8px;font-size:12px;line-height:1.4;padding:3px 9px;border-radius:999px;background:rgba(20,21,23,.72);color:#fff}
+.place figcaption{font-size:11px;color:var(--ink-soft);margin-top:4px;text-align:right}
+.place figcaption a{text-decoration:none}
+.place figcaption a:hover{text-decoration:underline}
+.maps{display:flex;gap:8px;flex-wrap:wrap}
+.maps a{font-size:13px;text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.maps a:hover{border-color:var(--oak)}
+
+/* courses */
+.course{background:var(--surface);border-radius:6px;padding:20px 18px;margin-bottom:14px;border:1px solid var(--line)}
+.course.pick{border-color:var(--oak);border-width:2px}
+.course .when{font-size:13px;color:var(--oak);margin-bottom:4px}
+.course ol{list-style:none;margin:14px 0 0;padding:0;counter-reset:s}
+.course li{counter-increment:s;position:relative;padding:0 0 12px 34px}
+.course li::before{content:counter(s);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--oak-soft);color:var(--oak);font-size:12px;display:grid;place-items:center}
+.course li:not(:last-child)::after{content:"";position:absolute;left:10px;top:25px;bottom:2px;width:2px;background:var(--oak-soft)}
+.course .cn{font-size:14px;color:var(--ink-soft);margin:4px 0 0}
+.course .pick-img{margin:-20px -18px 16px;border-radius:5px 5px 0 0;overflow:hidden}
+.course .pick-img img{width:100%;aspect-ratio:16/9;object-fit:cover}
+
+/* info */
+.info-list{margin:8px 0 0;padding:0}
+.info-list div{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.info-list dt{color:var(--ink-soft);font-size:14px}
+.info-list dd{margin:0}
+.times{display:flex;gap:12px;margin:20px 0 6px}
+.times div{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.times span{display:block;font-size:13px;color:var(--ink-soft)}
+.times b{font-family:var(--serif);font-size:28px;font-weight:700}
+.copy{margin-top:10px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
+footer{padding:48px 0 40px;color:var(--ink-soft);font-size:13px;text-align:center}
+footer img{width:120px;height:120px;object-fit:cover;border-radius:50%;margin:0 auto 14px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <a class="mark" href="../"><img src="../photos/logo.png" alt="아랑재 Arangjae"></a>
+      <div class="langs" role="group" aria-label="Language">
+        <button data-lang="ko">한국어</button><button data-lang="en">EN</button><button data-lang="zh">中文</button><button data-lang="ja">日本語</button>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="intro" class="intro">
+    <h1 data-t="nbTitle"></h1>
+    <p class="sub" data-t="nbSub"></p>
+  </section>
+
+  <section id="walk">
+    <h2 data-t="walkTitle"></h2>
+    <p class="lead" data-t="walkLead"></p>
+    <div class="ruler" id="ruler"></div>
+    <div class="legend"><span><i></i><span data-t="legendSee"></span></span><span><i class="f"></i><span data-t="legendEat"></span></span></div>
+    <p class="note" data-t="walkNote"></p>
+  </section>
+
+  <section id="see">
+    <h2 data-t="seeTitle"></h2>
+    <p class="lead" data-t="seeLead"></p>
+    <div class="places" id="seeList"></div>
+  </section>
+
+  <section id="eat">
+    <h2 data-t="eatTitle"></h2>
+    <p class="lead" data-t="eatLead"></p>
+    <div class="places food" id="eatList"></div>
+  </section>
+
+  <section id="courses">
+    <h2 data-t="courseTitle"></h2>
+    <p class="lead" data-t="courseLead"></p>
+    <div id="courseList"></div>
+  </section>
+
+  <section id="info">
+    <h2 data-t="infoTitle"></h2>
+    <div class="times">
+      <div><span data-t="checkin"></span><b>16:00</b></div>
+      <div><span data-t="checkout"></span><b>11:00</b></div>
+    </div>
+    <dl class="info-list">
+      <div><dt data-t="addrLabel"></dt><dd><span data-t="addr"></span><br><button class="copy" id="copyBtn" data-t="copy"></button>
+        <div class="maps" style="margin-top:10px" id="homeMaps"></div></dd></div>
+      <div><dt data-t="stationLabel"></dt><dd data-t="stations"></dd></div>
+    </dl>
+    <p class="note" data-t="infoNote"></p>
+  </section>
+</main>
+<footer class="wrap">
+  <img id="footImg" alt="">
+  <div data-t="foot"></div>
+  <a class="home-link" href="../" data-t="backHome"></a>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Photos: replace these with original files later (same keys). */
+const IMG = {
+ "maru_tea": "../photos/maru_tea.jpg",
+ "plant": "../photos/plant.jpg",
+ "place_jungbu": "../photos/place_jungbu.jpg",
+ "place_bangsan": "../photos/place_bangsan.jpg",
+ "place_cheonggye": "../photos/place_cheonggye.jpg",
+ "place_gwangjang": "../photos/place_gwangjang.jpg",
+ "place_ddp": "../photos/place_ddp.jpg",
+ "place_nogari": "../photos/place_nogari.jpg",
+ "place_heungin": "../photos/place_heungin.jpg",
+ "place_jongmyo": "../photos/place_jongmyo.jpg",
+ "place_heungnam": "../photos/place_heungnam.jpg",
+ "place_hamheung": "../photos/place_hamheung.jpg",
+ "place_woolaeoak": "../photos/place_woolaeoak.jpg",
+ "place_pildong": "../photos/place_pildong.jpg",
+ "place_jokbal": "../photos/place_jokbal.jpg"
+};
+
+/* Place photos from Wikimedia Commons (free licenses; credit shown under each photo). */
+const PHOTO = {
+ jungbu:{by:"UniCon",lic:"CC BY-SA 4.0",url:"https://commons.wikimedia.org/wiki/File:%EC%A4%91%EB%B6%80%EA%B1%B4%EC%96%B4%EB%AC%BC%EC%8B%9C%EC%9E%A5.jpg"},
+ bangsan:{by:"Jinbryu",lic:"CC BY-SA 3.0",url:"https://commons.wikimedia.org/wiki/File:%EB%B0%A9%EC%82%B0%EC%8B%9C%EC%9E%A5.jpg"},
+ cheonggye:{by:"Basile Morin",lic:"CC BY-SA 4.0",url:"https://commons.wikimedia.org/wiki/File:Cheonggyecheon_tree-lined_stream_and_footbridge_at_sunrise_in_Seoul.jpg"},
+ gwangjang:{by:"Bgag",lic:"CC0",url:"https://commons.wikimedia.org/wiki/File:Gwangjang_Market,_Seoul_02.jpg"},
+ ddp:{by:"lumoplank",lic:"CC0",url:"https://commons.wikimedia.org/wiki/File:Dongdaemun_Design_Plaza_-_DDP2369.jpg"},
+ nogari:{by:"Seoul Tourism Organization",lic:"KOGL Type 1",url:"https://commons.wikimedia.org/wiki/File:Night_of_Euljiro_Alley.jpg"},
+ heungin:{by:"TealAlligator",lic:"CC BY-SA 4.0",url:"https://commons.wikimedia.org/wiki/File:Dongdaemun_Gate_or_Heunginjimun_gate.jpg"},
+ jongmyo:{by:"Cultural Heritage Administration",lic:"KOGL Type 1",url:"https://commons.wikimedia.org/wiki/File:Jeongjeon,_Jongmyo_(Summer,_2013).jpg"},
+ heungnam:{sample:true,by:"Mobius6",lic:"CC BY-SA 4.0",url:"https://commons.wikimedia.org/wiki/File:Hamhung_naengmyeon_20221209_001.jpg"},
+ hamheung:{sample:true,by:"lazy fri13th",lic:"CC BY 2.0",url:"https://commons.wikimedia.org/wiki/File:Bibim-naengmyeon_2.jpg"},
+ woolaeoak:{sample:true,by:"CYAN",lic:"CC BY-SA 4.0",url:"https://commons.wikimedia.org/wiki/File:Naengmyeon_a0.jpg"},
+ pildong:{sample:true,by:"Alan Chan",lic:"CC BY-SA 2.0",url:"https://commons.wikimedia.org/wiki/File:Korean_cuisine-Naengmyeon-02.jpg"},
+ jokbal:{tag:{"ko": "가게가 있는 장충동 족발골목", "en": "Jangchung-dong Jokbal Alley, where it is", "zh": "该店所在的奖忠洞猪蹄街", "ja": "店がある奨忠洞チョッパル通り"},by:"Korea Tourism Organization, Lee Bumsu",lic:"KOGL Type 1",url:"https://commons.wikimedia.org/wiki/File:Jangchung-dong_Jokbal_Alley.jpg"}
+};
+
+const HOME = {lat:37.5640938, lng:127.000592, q:"서울 중구 마른내로12길 7-1"};
+
+const UI = {
+ ko:{brand:"아랑재",nav:["걸음 자","볼거리","맛집","코스","이용 안내"],
+  nbTitle:"오장동 동네 가이드",nbSub:"아랑재 문 앞에서 시작하는 시장, 냉면, 옛 골목 이야기",backHome:"아랑재 둘러보기 →",
+  walkTitle:"아랑재에서 걸어서",walkLead:"숙소 문 앞에서 출발해 걸리는 시간 순서예요. 이름을 누르면 자세한 안내로 이동해요.",
+  home:"아랑재",legendSee:"볼거리",legendEat:"맛집·카페",
+  walkNote:"지도상 거리로 계산한 대략적인 도보 시간이에요. 신호와 골목길에 따라 조금씩 달라질 수 있어요.",
+  seeTitle:"동네 산책",seeLead:"시장 골목에서 성곽길까지, 오장동을 중심으로 걸어서 닿는 곳들이에요.",
+  eatTitle:"밥 먹으러 가는 길",eatLead:"오장동은 냉면 골목이에요. 숙소 바로 앞의 노포부터 조금 걸어가는 단골집까지 모았어요.",
+  eatNote:"",
+  courseTitle:"이렇게 걸어 보세요",courseLead:"머무는 일정에 맞춰 고르세요. 노포는 휴무일이 제각각이니 출발 전에 한 번 확인해 주세요.",
+  pickTag:"아랑재 추천",
+  infoTitle:"이용 안내",checkin:"체크인",checkout:"체크아웃",addrLabel:"주소",addr:"서울 중구 마른내로12길 7-1, 2~3층",
+  copy:"주소 복사",copied:"주소를 복사했어요",
+  stationLabel:"가까운 역",stations:"을지로4가역 (2·5호선) 도보 약 5분<br>동대문역사공원역 (2·4·5호선) 도보 약 9분",
+  infoNote:"영업시간과 휴무일은 가게 사정에 따라 바뀔 수 있어요. 방문 전 지도 앱에서 한 번 더 확인해 주세요.",
+  naver:"네이버 지도",google:"Google 지도",min:n=>`도보 ${n}분`,minShort:n=>`${n}분`,
+  photoBy:"사진",sampleTag:"메뉴 예시 · 이 가게 사진 아님",
+  foot:"아랑재 · 서울 중구 오장동"},
+ en:{brand:"Arangjae",nav:["Walk times","See","Eat","Routes","Info"],
+  nbTitle:"Ojang-dong Neighborhood Guide",nbSub:"Markets, cold noodles and old alleys, starting at Arangjae’s door",backHome:"About Arangjae →",
+  walkTitle:"Walking from Arangjae",walkLead:"Ordered by walking time from our door. Tap a name for details.",
+  home:"Arangjae",legendSee:"Sights",legendEat:"Food & café",
+  walkNote:"Approximate times based on map distance. Crossings and alleys may add a few minutes.",
+  seeTitle:"Around the neighborhood",seeLead:"From market alleys to the old city wall, all reachable on foot from Ojang-dong.",
+  eatTitle:"Where to eat",eatLead:"Ojang-dong is a cold-noodle street. From the old houses at our door to favorites a short walk away.",
+  courseTitle:"Suggested walks",courseLead:"Pick one to fit your stay. Old restaurants close on different days, so check before you go.",
+  pickTag:"Our pick",
+  infoTitle:"Stay info",checkin:"Check-in",checkout:"Check-out",addrLabel:"Address",addr:"2F–3F, 7-1 Mareunnae-ro 12-gil, Jung-gu, Seoul",
+  copy:"Copy address",copied:"Address copied",
+  stationLabel:"Nearest stations",stations:"Euljiro 4-ga Stn (Line 2, 5), about 5 min walk<br>Dongdaemun History & Culture Park Stn (Line 2, 4, 5), about 9 min walk",
+  infoNote:"Opening hours and closing days can change. Please double-check in a map app before you go. Naver Map works best for walking directions in Korea.",
+  naver:"Naver Map",google:"Google Maps",min:n=>`${n} min walk`,minShort:n=>`${n} min`,
+  photoBy:"Photo",sampleTag:"Sample dish · not this restaurant",
+  foot:"Arangjae · Ojang-dong, Jung-gu, Seoul"},
+ zh:{brand:"Arangjae",nav:["步行时间","游览","美食","路线","入住须知"],
+  nbTitle:"五壮洞街区指南",nbSub:"从Arangjae门口出发的市场、冷面与老街故事",backHome:"了解Arangjae →",
+  walkTitle:"从Arangjae步行",walkLead:"按从门口出发的步行时间排列。点击名称查看详情。",
+  home:"Arangjae",legendSee:"景点",legendEat:"餐厅・咖啡",
+  walkNote:"根据地图距离估算的步行时间，红绿灯和小巷可能会多花几分钟。",
+  seeTitle:"街区漫步",seeLead:"从市场小巷到古城墙，以五壮洞为中心步行可达的地方。",
+  eatTitle:"去吃饭吧",eatLead:"五壮洞是冷面一条街。从门口的老店到稍走几步的人气餐厅。",
+  courseTitle:"推荐路线",courseLead:"根据行程选择。老店休息日各不相同，出发前请确认。",
+  pickTag:"Arangjae推荐",
+  infoTitle:"入住须知",checkin:"入住",checkout:"退房",addrLabel:"地址",addr:"首尔市中区 Mareunnae-ro 12-gil 7-1，2~3层",
+  copy:"复制地址",copied:"地址已复制",
+  stationLabel:"最近地铁站",stations:"乙支路4街站（2・5号线）步行约5分钟<br>东大门历史文化公园站（2・4・5号线）步行约9分钟",
+  infoNote:"营业时间和休息日可能变动，出发前请在地图应用中再次确认。在韩国步行导航推荐使用 Naver 地图。",
+  naver:"Naver 地图",google:"Google 地图",min:n=>`步行约${n}分钟`,minShort:n=>`${n}分`,
+  photoBy:"照片",sampleTag:"菜品示意 · 非本店实拍",
+  foot:"Arangjae · 首尔中区五壮洞"},
+ ja:{brand:"アランジェ",nav:["徒歩時間","見どころ","グルメ","コース","ご案内"],
+  nbTitle:"五壮洞まち歩きガイド",nbSub:"アランジェの玄関から始まる、市場と冷麺と古い路地の話",backHome:"アランジェについて →",
+  walkTitle:"アランジェから歩いて",walkLead:"玄関からの徒歩時間順です。名前をタップすると詳しい案内へ移動します。",
+  home:"アランジェ",legendSee:"見どころ",legendEat:"食事・カフェ",
+  walkNote:"地図上の距離から計算したおおよその時間です。信号や路地によって数分変わることがあります。",
+  seeTitle:"街歩き",seeLead:"市場の路地から城郭の道まで、五壮洞から歩いて行ける場所です。",
+  eatTitle:"ごはんを食べに",eatLead:"五壮洞は冷麺の町。宿のすぐ前の老舗から、少し歩く名店まで集めました。",
+  courseTitle:"おすすめの歩き方",courseLead:"滞在に合わせて選んでください。老舗は定休日がまちまちなので、出かける前にご確認ください。",
+  pickTag:"アランジェのおすすめ",
+  infoTitle:"ご利用案内",checkin:"チェックイン",checkout:"チェックアウト",addrLabel:"住所",addr:"ソウル市中区 Mareunnae-ro 12-gil 7-1, 2〜3階",
+  copy:"住所をコピー",copied:"住所をコピーしました",
+  stationLabel:"最寄り駅",stations:"乙支路4街駅（2・5号線）徒歩約5分<br>東大門歴史文化公園駅（2・4・5号線）徒歩約9分",
+  infoNote:"営業時間や定休日は変わることがあります。お出かけ前に地図アプリでご確認ください。韓国での徒歩ナビは Naver Map がおすすめです。",
+  naver:"Naver Map",google:"Google マップ",min:n=>`徒歩約${n}分`,minShort:n=>`${n}分`,
+  photoBy:"写真",sampleTag:"料理イメージ · この店の写真ではありません",
+  foot:"アランジェ · ソウル中区五壮洞"}
+};
+
+const SEE = [
+ {id:"jungbu",min:3,lat:37.5650076,lng:127.0018499,q:"서울중부시장",
+  name:{ko:"중부시장",en:"Jungbu Market",zh:"中部市场",ja:"中部市場"},
+  kind:{ko:"건어물 시장",en:"Dried-seafood market",zh:"干货市场",ja:"干物市場"},
+  desc:{ko:"아랑재가 영감을 얻은 건어물 시장이에요. 김, 멸치, 쥐포, 견과류가 골목마다 쌓여 있고 맛보기를 권하는 가게도 많아요. 마루에서 나눠 먹을 주전부리를 사기 좋아요.",
+   en:"The dried-seafood market that inspired Arangjae. Laver, anchovies, filefish jerky and nuts are piled up along every lane, and many shops offer tastings. A good place to pick up snacks to share on the maru.",
+   zh:"启发了Arangjae设计的干货市场。紫菜、小银鱼、鱼片干和坚果堆满每条巷子，很多店铺可以试吃。适合买些零食回来在木地板上分享。",
+   ja:"アランジェの着想のもとになった干物市場。海苔、煮干し、カワハギの干物、ナッツが路地ごとに積まれ、試食をすすめてくれる店も多いです。マルでみんなでつまむおやつ探しにぴったり。"},
+  info:{ko:"을지로36길 35 · 가게마다 영업시간이 달라요",en:"35 Eulji-ro 36-gil · Hours vary by shop",zh:"Eulji-ro 36-gil 35 · 各店营业时间不同",ja:"Eulji-ro 36-gil 35 · 店舗ごとに営業時間が異なります"}},
+ {id:"bangsan",min:7,lat:37.5687294,lng:127.0008004,q:"방산시장",
+  name:{ko:"방산시장",en:"Bangsan Market",zh:"芳山市场",ja:"芳山市場"},
+  kind:{ko:"도매 시장",en:"Wholesale market",zh:"批发市场",ja:"卸売市場"},
+  desc:{ko:"포장재, 베이킹 재료, 인테리어 자재를 파는 도매시장이에요. 관광지는 아니지만 서울 사람들이 실제로 장을 보러 오는 풍경을 구경하는 재미가 있어요.",
+   en:"A wholesale market for packaging, baking supplies and interior materials. Not a tourist spot, which is exactly the charm: this is where Seoul actually shops.",
+   zh:"销售包装材料、烘焙原料和装修材料的批发市场。虽然不是景点，但能看到首尔人真实采购的日常风景。",
+   ja:"包装資材、製菓材料、内装材を扱う卸売市場。観光地ではありませんが、ソウルの人たちが実際に買い出しに来る風景を眺めるのが楽しい場所です。"},
+  info:{ko:"동호로37길 20 일대 · 일요일 대부분 휴무",en:"Around 20 Dongho-ro 37-gil · Mostly closed Sundays",zh:"Dongho-ro 37-gil 20 一带 · 周日大多休息",ja:"Dongho-ro 37-gil 20 一帯 · 日曜はほぼ休み"}},
+ {id:"cheonggye",min:8,lat:37.5693,lng:127.0021,q:"청계천 배오개다리",
+  name:{ko:"청계천",en:"Cheonggyecheon Stream",zh:"清溪川",ja:"清渓川"},
+  kind:{ko:"산책로",en:"Stream walk",zh:"散步道",ja:"散歩道"},
+  desc:{ko:"방산시장을 지나 북쪽으로 나가면 바로 청계천이에요. 물길을 따라 서쪽으로 걸으면 광장시장과 종로, 동쪽으로 걸으면 동대문에 닿아요. 조명이 켜지는 밤에 걷기 좋아요.",
+   en:"Walk north past Bangsan Market and you reach the stream. Head west along the water toward Gwangjang Market and Jongno, or east toward Dongdaemun. Lovely at night when the lights come on.",
+   zh:"穿过芳山市场往北走就是清溪川。沿水往西可到广藏市场和钟路，往东可到东大门。夜晚亮灯后特别适合散步。",
+   ja:"芳山市場を抜けて北へ出るとすぐ清渓川。流れに沿って西へ歩けば広蔵市場と鍾路、東へ行けば東大門に着きます。ライトが灯る夜の散歩がおすすめ。"},
+  info:{ko:"상시 개방",en:"Open all day",zh:"全天开放",ja:"終日開放"}},
+ {id:"gwangjang",min:10,lat:37.5700385,lng:126.9996038,q:"광장시장",
+  name:{ko:"광장시장",en:"Gwangjang Market",zh:"广藏市场",ja:"広蔵市場"},
+  kind:{ko:"먹자골목",en:"Food market",zh:"美食市场",ja:"屋台市場"},
+  desc:{ko:"1905년에 문을 연 서울의 대표 전통시장이에요. 빈대떡, 육회, 꼬마김밥을 먹으러 가는 곳이고, 포장해 와서 마루에서 함께 먹어도 좋아요.",
+   en:"Seoul’s best-known traditional market, open since 1905. Come for mung-bean pancakes, beef tartare and mini gimbap, or take them back to share on the maru.",
+   zh:"1905年开业的首尔代表性传统市场。来吃绿豆煎饼、生拌牛肉和迷你紫菜包饭，也可以打包回来在木地板上一起享用。",
+   ja:"1905年創業のソウルを代表する伝統市場。ピンデトック、ユッケ、ミニキンパを食べに行く場所で、持ち帰ってマルでみんなで食べるのもおすすめです。"},
+  info:{ko:"종로5가역 근처 · 가게마다 영업시간이 달라요",en:"Near Jongno 5-ga Stn · Hours vary by stall",zh:"钟路5街站附近 · 各摊位营业时间不同",ja:"鍾路5街駅近く · 店舗ごとに営業時間が異なります"}},
+ {id:"ddp",min:12,lat:37.5665256,lng:127.0092236,q:"동대문디자인플라자",
+  name:{ko:"동대문디자인플라자 (DDP)",en:"Dongdaemun Design Plaza (DDP)",zh:"东大门设计广场 (DDP)",ja:"東大門デザインプラザ (DDP)"},
+  kind:{ko:"건축·전시",en:"Architecture & exhibitions",zh:"建筑・展览",ja:"建築・展示"},
+  desc:{ko:"건축가 자하 하디드가 설계한 곡선의 건물이에요. 전시와 디자인 숍이 있고, 밤에는 조명이 켜져 산책하기 좋아요.",
+   en:"Zaha Hadid’s flowing landmark, with exhibitions and design shops inside. The grounds are especially good for an evening stroll when lit up.",
+   zh:"建筑师扎哈・哈迪德设计的曲线建筑，内有展览和设计商店。夜晚亮灯后很适合散步。",
+   ja:"建築家ザハ・ハディドが設計した曲線の建物。展示やデザインショップがあり、ライトアップされる夜の散歩もおすすめです。"},
+  info:{ko:"을지로 281 · 실내 10:00–20:00 (시설별 상이)",en:"281 Eulji-ro · Indoors 10:00–20:00 (varies by venue)",zh:"Eulji-ro 281 · 室内 10:00–20:00（各设施不同）",ja:"Eulji-ro 281 · 屋内 10:00–20:00（施設により異なる）"}},
+ {id:"nogari",min:12,lat:37.5657393,lng:126.9925092,q:"을지로 노가리골목",
+  name:{ko:"을지로 노가리골목",en:"Euljiro Nogari Alley",zh:"乙支路明太鱼干胡同",ja:"乙支路ノガリ横丁"},
+  kind:{ko:"야장 골목",en:"Open-air beer alley",zh:"露天啤酒巷",ja:"路上ビール横丁"},
+  desc:{ko:"1980년부터 이어진 을지로3가의 호프 골목이에요. 해가 지면 골목에 테이블이 펼쳐지고, 구운 노가리에 생맥주 한 잔을 곁들여요.",
+   en:"A beer alley in Euljiro 3-ga going since 1980. After dark, tables spill into the lane for grilled dried pollack and cold draft beer.",
+   zh:"从1980年延续至今的乙支路3街啤酒巷。天黑后桌子摆满巷子，配着烤明太鱼干喝一杯扎啤。",
+   ja:"1980年から続く乙支路3街のビール横丁。日が暮れると路地にテーブルが並び、焼いたノガリ（小さな干し鱈）と生ビールを楽しみます。"},
+  info:{ko:"을지로3가역 근처 · 저녁부터 붐벼요",en:"Near Euljiro 3-ga Stn · Busy from evening",zh:"乙支路3街站附近 · 傍晚起热闹",ja:"乙支路3街駅近く · 夕方から賑わいます"}},
+ {id:"heungin",min:15,lat:37.5710717,lng:127.0096571,q:"흥인지문",
+  name:{ko:"흥인지문·낙산 성곽길",en:"Heunginjimun Gate & Naksan wall trail",zh:"兴仁之门・骆山城郭路",ja:"興仁之門・駱山城郭の道"},
+  kind:{ko:"성문·성곽길",en:"City gate & wall walk",zh:"城门・城墙步道",ja:"城門・城郭の道"},
+  desc:{ko:"한양도성의 동쪽 문이에요. 문 옆 공원에서 성곽길이 시작되고, 낙산까지 오르면 서울 도심이 내려다보여요.",
+   en:"The great east gate of old Seoul. The wall trail starts in the park beside it; climb to Naksan for views over the city.",
+   zh:"汉阳都城的东大门。城墙步道从门旁的公园开始，登上骆山可俯瞰首尔市中心。",
+   ja:"漢陽都城の東の門。門の横の公園から城郭の道が始まり、駱山まで登るとソウルの街並みが見下ろせます。"},
+  info:{ko:"종로 288 · 외부 상시 관람",en:"288 Jong-ro · Exterior viewable anytime",zh:"Jong-ro 288 · 外部随时可参观",ja:"Jong-ro 288 · 外観はいつでも見学可"}},
+ {id:"jongmyo",min:20,lat:37.5746313,lng:126.9938158,q:"종묘",
+  name:{ko:"종묘",en:"Jongmyo Shrine",zh:"宗庙",ja:"宗廟"},
+  kind:{ko:"세계유산",en:"World Heritage site",zh:"世界遗产",ja:"世界遺産"},
+  desc:{ko:"조선 왕실의 사당으로 유네스코 세계유산이에요. 길게 이어진 정전 앞에 서면 도심 한가운데라는 걸 잊게 돼요.",
+   en:"The royal ancestral shrine of the Joseon dynasty and a UNESCO World Heritage site. Standing before the long main hall, you forget you are in the middle of the city.",
+   zh:"朝鲜王室的祠庙，联合国教科文组织世界遗产。站在长长的正殿前，会忘了自己身处市中心。",
+   ja:"朝鮮王室の祠堂で、ユネスコ世界遺産。長く続く正殿の前に立つと、都心の真ん中にいることを忘れます。"},
+  info:{ko:"화요일 휴무 · 요일에 따라 해설 관람만 가능해요. 방문 전 확인하세요",en:"Closed Tue · Guided tours only on some days, check before visiting",zh:"周二休息 · 部分日子仅限讲解参观，请提前确认",ja:"火曜休み · 曜日によりガイド付き観覧のみ。事前にご確認を"}}
+];
+
+const EAT = [
+ {id:"heungnam",min:1,lat:37.5643591,lng:127.0004866,q:"오장동흥남집 본점",
+  name:{ko:"오장동 흥남집",en:"Ojang-dong Heungnamjip",zh:"五壮洞兴南家",ja:"五壮洞フンナムジプ"},
+  kind:{ko:"함흥냉면",en:"Hamheung naengmyeon",zh:"咸兴冷面",ja:"咸興冷麺"},
+  desc:{ko:"1953년부터 이어온 함흥냉면집이에요. 쫄깃한 면에 매콤한 양념을 비벼 먹는 회냉면이 대표 메뉴이고, 따뜻한 육수를 곁들여 마셔요.",
+   en:"A Hamheung-style cold-noodle house since 1953. The signature is chewy noodles tossed with spicy sauce and marinated fish, with warm broth on the side.",
+   zh:"1953年起经营的咸兴冷面老店。招牌是筋道面条拌辣酱和腌鱼片的生鱼冷面，配一杯热汤一起享用。",
+   ja:"1953年から続く咸興冷麺の店。コシのある麺を辛いタレと和えるフェ冷麺が名物で、温かいスープを添えていただきます。"},
+  info:{ko:"마른내로 114 · 11:00–20:30 · 수요일 휴무",en:"114 Mareunnae-ro · 11:00–20:30 · Closed Wed",zh:"Mareunnae-ro 114 · 11:00–20:30 · 周三休息",ja:"Mareunnae-ro 114 · 11:00–20:30 · 水曜休み"}},
+ {id:"hamheung",min:1,lat:37.5643077,lng:126.9998347,q:"오장동함흥냉면",
+  name:{ko:"오장동함흥냉면",en:"Ojang-dong Hamheung Naengmyeon",zh:"五壮洞咸兴冷面",ja:"五壮洞咸興冷麺"},
+  kind:{ko:"함흥냉면",en:"Hamheung naengmyeon",zh:"咸兴冷面",ja:"咸興冷麺"},
+  desc:{ko:"흥남집과 나란히 있는 또 하나의 오장동 냉면 노포예요. 미쉐린 가이드 빕구르망에 여러 해 이름을 올렸어요. 두 집을 비교해 보는 재미도 있어요.",
+   en:"The other historic cold-noodle house on this street, listed several years as a Michelin Bib Gourmand. Try both and compare.",
+   zh:"与兴南家并列的另一家五壮洞冷面老店，多年入选米其林必比登推荐。两家对比品尝也很有趣。",
+   ja:"フンナムジプと並ぶ、もう一軒の五壮洞冷麺の老舗。ミシュランのビブグルマンに何年も選ばれています。食べ比べも楽しいです。"},
+  info:{ko:"마른내로 108 · 11:00–20:00 · 화요일 휴무",en:"108 Mareunnae-ro · 11:00–20:00 · Closed Tue",zh:"Mareunnae-ro 108 · 11:00–20:00 · 周二休息",ja:"Mareunnae-ro 108 · 11:00–20:00 · 火曜休み"}},
+ {id:"woolaeoak",min:7,lat:37.5681851,lng:126.9987092,q:"우래옥",
+  name:{ko:"우래옥",en:"Woo Lae Oak",zh:"又来屋",ja:"又来屋（ウレオク）"},
+  kind:{ko:"평양냉면·불고기",en:"Pyongyang naengmyeon & bulgogi",zh:"平壤冷面・烤肉",ja:"平壌冷麺・プルコギ"},
+  desc:{ko:"1946년에 문을 연 평양냉면 노포예요. 맑고 슴슴한 육수의 냉면에 불고기를 곁들이는 집으로, 점심시간에는 줄이 길어요.",
+   en:"A Pyongyang-style cold-noodle institution since 1946. Clear, subtle broth, often paired with bulgogi. Expect a line at lunch.",
+   zh:"1946年开业的平壤冷面老店。清淡的汤底冷面配烤肉，午餐时段排队较长。",
+   ja:"1946年創業の平壌冷麺の老舗。澄んだ淡いスープの冷麺にプルコギを合わせるのが定番。昼は行列ができます。"},
+  info:{ko:"창경궁로 62-29 · 11:30–21:00 · 월요일 휴무",en:"62-29 Changgyeonggung-ro · 11:30–21:00 · Closed Mon",zh:"Changgyeonggung-ro 62-29 · 11:30–21:00 · 周一休息",ja:"Changgyeonggung-ro 62-29 · 11:30–21:00 · 月曜休み"}},
+ {id:"pildong",min:8,lat:37.5603604,lng:126.9969996,q:"필동면옥",
+  name:{ko:"필동면옥",en:"Pildong Myeonok",zh:"笔洞面屋",ja:"筆洞麺屋（ピルドンミョノク）"},
+  kind:{ko:"평양냉면",en:"Pyongyang naengmyeon",zh:"平壤冷面",ja:"平壌冷麺"},
+  desc:{ko:"평양냉면을 좋아하는 사람들이 손꼽는 집이에요. 담백한 육수와 직접 빚은 만두가 좋아요.",
+   en:"A favorite among Pyongyang naengmyeon lovers. Clean, savory broth and house-made dumplings.",
+   zh:"平壤冷面爱好者推崇的名店。清爽的汤底和手工饺子都很出色。",
+   ja:"平壌冷麺好きが名前を挙げる一軒。あっさりしたスープと手作りのマンドゥ（餃子）がおすすめです。"},
+  info:{ko:"서애로 26 · 11:00–15:00, 17:00–20:00 · 일요일 휴무",en:"26 Seoae-ro · 11:00–15:00, 17:00–20:00 · Closed Sun",zh:"Seoae-ro 26 · 11:00–15:00, 17:00–20:00 · 周日休息",ja:"Seoae-ro 26 · 11:00–15:00, 17:00–20:00 · 日曜休み"}},
+ {id:"jokbal",min:10,lat:37.5602232,lng:127.0060337,q:"평안도족발집",
+  name:{ko:"평안도족발집",en:"Pyeongando Jokbal",zh:"平安道猪蹄店",ja:"平安道チョッパル"},
+  kind:{ko:"장충동 족발",en:"Braised pork trotters",zh:"奖忠洞猪蹄",ja:"奨忠洞の豚足"},
+  desc:{ko:"장충동 족발 골목의 오래된 집이에요. 부드러운 족발에 막국수를 곁들이면 여럿이 나눠 먹기 좋아요.",
+   en:"A long-running spot on Jangchung-dong’s pork-trotter street. Tender jokbal with buckwheat noodles makes a great shared meal for a group.",
+   zh:"奖忠洞猪蹄街上的老字号。软嫩猪蹄配荞麦拌面，适合多人分享。",
+   ja:"奨忠洞チョッパル通りの老舗。やわらかい豚足にマッククスを合わせれば、大人数でシェアするのにぴったりです。"},
+  info:{ko:"장충단로 174-6 · 11:00–21:00 · 월요일 휴무",en:"174-6 Jangchungdan-ro · 11:00–21:00 · Closed Mon",zh:"Jangchungdan-ro 174-6 · 11:00–21:00 · 周一休息",ja:"Jangchungdan-ro 174-6 · 11:00–21:00 · 月曜休み"}},
+ {id:"hanyakbang",min:15,lat:37.5665301,lng:126.9885936,q:"커피한약방",
+  name:{ko:"커피한약방",en:"Coffee Hanyakbang",zh:"咖啡韩药房",ja:"コーヒー韓薬房"},
+  kind:{ko:"카페",en:"Café",zh:"咖啡馆",ja:"カフェ"},
+  desc:{ko:"을지로의 좁은 골목 안에 숨은, 오래된 약방 분위기의 카페예요. 핸드드립 커피와 디저트를 즐길 수 있어요.",
+   en:"A café hidden down a narrow Euljiro alley, styled like an old herbal pharmacy. Hand-drip coffee and desserts.",
+   zh:"藏在乙支路窄巷里、充满老药房氛围的咖啡馆。可以品尝手冲咖啡和甜点。",
+   ja:"乙支路の細い路地に隠れた、昔の薬房の雰囲気のカフェ。ハンドドリップのコーヒーとデザートが楽しめます。"},
+  info:{ko:"삼일대로12길 16-6 · 평일 10:00–22:00 (주말 시간 다름)",en:"16-6 Samil-daero 12-gil · Weekdays 10:00–22:00 (weekend hours differ)",zh:"Samil-daero 12-gil 16-6 · 平日 10:00–22:00（周末时间不同）",ja:"Samil-daero 12-gil 16-6 · 平日 10:00–22:00（週末は時間が異なります）"}}
+];
+
+const COURSES = [
+ {pick:true,img:"maru_tea",
+  title:{ko:"시장에서 사서, 마루에서 함께",en:"Shop the market, share on the maru",zh:"市场采购，木地板上共享",ja:"市場で買って、マルでいっしょに"},
+  when:{ko:"여럿이 함께 머무는 저녁",en:"An evening for groups",zh:"多人同住的夜晚",ja:"みんなで泊まる夜に"},
+  steps:{ko:["광장시장에서 빈대떡과 꼬마김밥 포장하기","청계천 물길을 따라 걸어서 돌아오기","중부시장에서 김, 쥐포, 견과류 고르기","아랑재 마루에 펼쳐 놓고 둘러앉기"],
+   en:["Pick up mung-bean pancakes and mini gimbap to go at Gwangjang Market","Walk back along Cheonggyecheon Stream","Choose laver, filefish jerky and nuts at Jungbu Market","Spread it all out and gather on Arangjae’s maru"],
+   zh:["在广藏市场打包绿豆煎饼和迷你紫菜包饭","沿着清溪川步行返回","在中部市场挑选紫菜、鱼片干和坚果","在Arangjae的木地板上摆开，围坐一起"],
+   ja:["広蔵市場でピンデトックとミニキンパをテイクアウト","清渓川沿いを歩いて帰る","中部市場で海苔、干物、ナッツを選ぶ","アランジェのマルに広げて、みんなで囲む"]},
+  note:{ko:"아랑재가 가장 아랑재다워지는 저녁이에요. 중부시장은 저녁에 일찍 닫는 가게가 많으니 먼저 들러도 좋아요.",en:"The most Arangjae way to spend an evening. Many Jungbu Market shops close early, so you may want to stop there first.",zh:"最能体现Arangjae的夜晚。中部市场很多店铺傍晚较早关门，可以先去那里。",ja:"いちばんアランジェらしい夜の過ごし方。中部市場は早く閉まる店が多いので、先に寄るのもおすすめです。"}},
+ {title:{ko:"도착한 날 저녁",en:"Arrival evening",zh:"抵达当晚",ja:"到着した日の夜"},
+  when:{ko:"체크인 16:00 이후",en:"After 16:00 check-in",zh:"16:00入住后",ja:"16:00チェックイン後"},
+  steps:{ko:["짐을 풀고 바로 앞 오장동 골목 둘러보기","오장동 흥남집이나 오장동함흥냉면에서 냉면 저녁","청계천 따라 밤 산책","조명이 켜진 DDP 둘러보고 돌아오기"],
+   en:["Drop your bags and wander the Ojang-dong lanes out front","Cold-noodle dinner at Heungnamjip or Hamheung Naengmyeon","Night walk along Cheonggyecheon","See DDP lit up, then head home"],
+   zh:["放下行李，逛逛门前的五壮洞小巷","在兴南家或咸兴冷面吃冷面晚餐","沿清溪川夜间散步","看看亮灯的DDP后返回"],
+   ja:["荷物を置いて、目の前の五壮洞の路地を散策","フンナムジプか咸興冷麺で冷麺の夕食","清渓川沿いを夜の散歩","ライトアップされたDDPを見て帰る"]},
+  note:{ko:"두 냉면집은 휴무일이 달라요 (흥남집 수요일, 함흥냉면 화요일).",en:"The two noodle houses close on different days (Heungnamjip Wed, Hamheung Naengmyeon Tue).",zh:"两家冷面店休息日不同（兴南家周三，咸兴冷面周二）。",ja:"2軒の冷麺店は定休日が異なります（フンナムジプは水曜、咸興冷麺は火曜）。"}},
+ {title:{ko:"하루 종일 걷는 날",en:"A full day on foot",zh:"步行一整天",ja:"一日じゅう歩く日"},
+  when:{ko:"2박 이상 머문다면",en:"If you stay two nights or more",zh:"住两晚以上时",ja:"2泊以上なら"},
+  steps:{ko:["오전에 종묘 관람","광장시장에서 점심","청계천 따라 동쪽으로 산책","흥인지문에서 낙산 성곽길 오르기","DDP 둘러보기","저녁은 을지로 노가리골목에서"],
+   en:["Morning at Jongmyo Shrine","Lunch at Gwangjang Market","Walk east along Cheonggyecheon","Climb the Naksan wall trail from Heunginjimun","Explore DDP","Evening at Euljiro Nogari Alley"],
+   zh:["上午参观宗庙","在广藏市场吃午餐","沿清溪川往东散步","从兴仁之门登上骆山城郭路","参观DDP","晚上去乙支路明太鱼干胡同"],
+   ja:["午前は宗廟","広蔵市場でお昼","清渓川沿いを東へ散歩","興仁之門から駱山の城郭の道へ","DDPを見て回る","夜は乙支路ノガリ横丁で"]},
+  note:{ko:"종묘는 화요일에 쉬어요.",en:"Jongmyo is closed on Tuesdays.",zh:"宗庙周二休息。",ja:"宗廟は火曜休みです。"}},
+ {title:{ko:"체크아웃 날 오전",en:"Check-out morning",zh:"退房日上午",ja:"チェックアウトの日の朝"},
+  when:{ko:"체크아웃 11:00",en:"Check-out 11:00",zh:"11:00退房",ja:"11:00チェックアウト"},
+  steps:{ko:["아침 청계천 산책","천천히 짐 정리하고 체크아웃","우래옥(11:30) 또는 필동면옥(11:00)에서 점심","을지로4가역에서 다음 목적지로"],
+   en:["Morning walk along Cheonggyecheon","Pack up slowly and check out","Lunch at Woo Lae Oak (from 11:30) or Pildong Myeonok (from 11:00)","Head on from Euljiro 4-ga Station"],
+   zh:["清晨沿清溪川散步","慢慢收拾行李后退房","在又来屋（11:30起）或笔洞面屋（11:00起）吃午餐","从乙支路4街站前往下一站"],
+   ja:["朝の清渓川散歩","ゆっくり荷造りしてチェックアウト","又来屋（11:30〜）か筆洞麺屋（11:00〜）でお昼","乙支路4街駅から次の目的地へ"]},
+  note:{ko:"우래옥은 월요일, 필동면옥은 일요일에 쉬어요.",en:"Woo Lae Oak is closed Mondays, Pildong Myeonok Sundays.",zh:"又来屋周一休息，笔洞面屋周日休息。",ja:"又来屋は月曜、筆洞麺屋は日曜が休みです。"}},
+ {title:{ko:"비 오는 날",en:"Rainy day",zh:"下雨天",ja:"雨の日"},
+  when:{ko:"실내 위주로",en:"Mostly indoors",zh:"以室内为主",ja:"屋内中心で"},
+  steps:{ko:["DDP 전시 관람","지붕 덮인 중부시장 골목 구경","커피한약방에서 커피 한 잔","돌아와 마루에서 빗소리 듣기"],
+   en:["See an exhibition at DDP","Browse the covered lanes of Jungbu Market","Coffee at Coffee Hanyakbang","Come back and listen to the rain from the maru"],
+   zh:["在DDP看展览","逛逛有顶棚的中部市场","在咖啡韩药房喝杯咖啡","回到木地板上听雨声"],
+   ja:["DDPで展示を見る","屋根のある中部市場の路地を歩く","コーヒー韓薬房でひと休み","帰ってマルで雨音を聞く"]},
+  note:null}
+];
+
+
+const SECTIONS = ["walk","see","eat","courses","info"];
+let lang = "ko";
+try{ const s = localStorage.getItem("arangjae-lang"); if(s && UI[s]) lang = s; }catch(e){}
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function mapLinks(p, t){
+  const naver = "https://map.naver.com/p/search/" + encodeURIComponent(p.q);
+  const google = "https://www.google.com/maps/search/?api=1&query=" + p.lat + "," + p.lng;
+  return `<a href="${naver}" target="_blank" rel="noopener">${t.naver}</a><a href="${google}" target="_blank" rel="noopener">${t.google}</a>`;
+}
+
+function photoHTML(p, t){
+  const ph = PHOTO[p.id];
+  if(!ph) return "";
+  const tag = ph.sample ? t.sampleTag : ph.tag ? ph.tag[lang] : "";
+  return `<figure><img src="${IMG["place_"+p.id]}" alt="${esc(p.name[lang])}" loading="lazy">
+    ${tag?`<span class="tag">${esc(tag)}</span>`:""}
+    <figcaption><a href="${esc(ph.url)}" target="_blank" rel="noopener">${esc(t.photoBy)}: ${esc(ph.by)} · ${esc(ph.lic)} · Wikimedia Commons</a></figcaption></figure>`;
+}
+
+function placeHTML(p, t){
+  const orig = lang==="ko" ? "" : `<div class="orig">${esc(p.name.ko)}</div>`;
+  return `<article class="place" id="p-${p.id}">
+    <div class="place-head"><h3>${esc(p.name[lang])}</h3><span class="walk">${t.min(p.min)}</span></div>
+    ${orig}
+    ${photoHTML(p,t)}
+    <p>${esc(p.desc[lang])}</p>
+    <div class="info">${esc(p.info[lang])}</div>
+    <div class="maps">${mapLinks(p,t)}</div>
+  </article>`;
+}
+
+function render(){
+  const t = UI[lang];
+  document.documentElement.lang = lang==="zh" ? "zh-Hans" : lang;
+  document.querySelectorAll("[data-t]").forEach(el=>{
+    const v = t[el.dataset.t];
+    if(typeof v === "string"){ if(el.dataset.t==="stations") el.innerHTML = v; else el.textContent = v; }
+  });
+  document.querySelectorAll(".langs button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.lang===lang));
+  $("#nav").innerHTML = SECTIONS.map((id,i)=>`<a href="#${id}" data-sec="${id}">${esc(t.nav[i])}</a>`).join("");
+
+
+  // ruler: proportional spacing by minutes, grouped by same minute
+  const all = [...SEE.map(p=>({...p,type:"see"})), ...EAT.map(p=>({...p,type:"food"}))].sort((a,b)=>a.min-b.min || (a.type>b.type?1:-1));
+  let html = `<div class="r-home">${esc(t.home)}</div>`, prev = 0;
+  all.forEach(p=>{
+    const gap = Math.max(0,(p.min - prev))*7;
+    prev = p.min;
+    html += `<a class="r-row ${p.type==="food"?"food":""}" href="#p-${p.id}" style="margin-top:${gap}px"><span class="m">${t.minShort(p.min)}</span><span class="nm">${esc(p.name[lang])}</span><span class="kind">${esc(p.kind[lang])}</span></a>`;
+  });
+  $("#ruler").innerHTML = html;
+
+  $("#seeList").innerHTML = SEE.map(p=>placeHTML(p,t)).join("");
+  $("#eatList").innerHTML = EAT.map(p=>placeHTML(p,t)).join("");
+
+  $("#courseList").innerHTML = COURSES.map(c=>`<div class="course ${c.pick?"pick":""}">
+     ${c.img?`<div class="pick-img"><img src="${IMG[c.img]}" alt=""></div>`:""}
+     <div class="when">${c.pick?esc(t.pickTag)+" · ":""}${esc(c.when[lang])}</div>
+     <h3>${esc(c.title[lang])}</h3>
+     <ol>${c.steps[lang].map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+     ${c.note?`<p class="cn">${esc(c.note[lang])}</p>`:""}
+   </div>`).join("");
+
+  $("#homeMaps").innerHTML = mapLinks(HOME,t);
+  observe();
+}
+
+$("#footImg").src = IMG.plant;
+
+document.querySelectorAll(".langs button").forEach(b=>b.addEventListener("click",()=>{
+  lang = b.dataset.lang;
+  try{ localStorage.setItem("arangjae-lang", lang); }catch(e){}
+  render();
+}));
+
+$("#copyBtn").addEventListener("click", async ()=>{
+  const text = "서울 중구 마른내로12길 7-1";
+  let ok = false;
+  try{ await navigator.clipboard.writeText(text); ok = true; }catch(e){
+    try{ const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); ok=document.execCommand("copy"); ta.remove(); }catch(_){}
+  }
+  const toast = $("#toast"); toast.textContent = ok ? UI[lang].copied : text;
+  toast.classList.add("show"); setTimeout(()=>toast.classList.remove("show"), 1800);
+});
+
+let io;
+function observe(){
+  if(io) io.disconnect();
+  if(!("IntersectionObserver" in window)) return;
+  io = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        document.querySelectorAll("#nav a").forEach(a=>{
+          const on = a.dataset.sec===e.target.id; a.classList.toggle("on",on);
+          if(on){ const n=$("#nav"); n.scrollLeft = a.offsetLeft - 20; }
+        });
+      }
+    });
+  },{rootMargin:"-40% 0px -55% 0px"});
+  SECTIONS.forEach(id=>{ const el=document.getElementById(id); if(el) io.observe(el); });
+}
+
+// language from link: #en, #zh, #ja, #ko
+const h = (location.hash||"").slice(1);
+if(UI[h]){ lang = h; try{ localStorage.setItem("arangjae-lang", lang); }catch(e){} }
+render();
+</script>
+</body>
+</html>
