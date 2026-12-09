@@ -326,6 +326,12 @@
     .sub[open] > summary { border-bottom: 1px solid var(--line); background: #faf8f5; }
     .sub-body { padding: 15px; }
     .sub-body ol, .sub-body ul { margin-bottom: 0; }
+    .copylink-row { display: flex; justify-content: flex-end; margin: -4px 0 8px; }
+    .copylink {
+      font: inherit; font-size: 0.75rem; color: var(--muted); cursor: pointer;
+      background: transparent; border: 1px solid var(--line); border-radius: 14px; padding: 3px 10px;
+    }
+    .copylink.done { color: var(--ink); border-color: var(--muted); }
 
     /* ---------- faq ---------- */
     #faq .sub > summary { align-items: flex-start; line-height: 1.55; font-weight: 600; }
@@ -665,7 +671,7 @@
         </div>
 
         <h3><span class="ko">을지로4가역에서 걸어오기</span><span class="en">Walking from Euljiro 4-ga Station</span></h3>
-        <details class="sub">
+        <details class="sub" id="directions-photos">
           <summary><span class="ko">사진으로 보는 상세 안내</span><span class="en">Step-by-step with photos</span></summary>
           <div class="sub-body">
             <figure>
@@ -894,7 +900,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="ceiling-fan">
           <summary>🌀 <span class="ko">실링팬 (2층 ARA 전용)</span><span class="en">Ceiling Fan (2F ARA only)</span></summary>
           <div class="sub-body">
             <ol>
@@ -911,7 +917,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="tv">
           <summary>📺 <span class="ko">TV · 유튜브 · 넷플릭스</span><span class="en">TV · YouTube · Netflix</span></summary>
           <div class="sub-body">
             <ol>
@@ -925,7 +931,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="washer">
           <summary>🧺 <span class="ko">세탁기</span><span class="en">Washing Machine</span></summary>
           <div class="sub-body">
             <h4><span class="ko">주요 버튼</span><span class="en">Main buttons</span></h4>
@@ -964,7 +970,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="dryer">
           <summary>🌬️ <span class="ko">건조기</span><span class="en">Dryer</span></summary>
           <div class="sub-body">
             <h4><span class="ko">주요 버튼</span><span class="en">Main buttons</span></h4>
@@ -1075,7 +1081,7 @@
         <span class="go">›</span>
       </a>
 
-        <details class="sub">
+        <details class="sub" id="restaurants">
           <summary>🍚 <span class="ko">식당</span><span class="en">Restaurants</span></summary>
           <div class="sub-body">
             <ul class="places">
@@ -1093,7 +1099,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="cafes">
           <summary>☕ <span class="ko">카페 · 베이커리</span><span class="en">Cafés &amp; Bakeries</span></summary>
           <div class="sub-body">
             <ul class="places">
@@ -1104,7 +1110,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="stores">
           <summary>🏪 <span class="ko">편의점 · 생활용품</span><span class="en">Convenience &amp; Essentials</span></summary>
           <div class="sub-body">
             <ul class="places">
@@ -1116,7 +1122,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="sights">
           <summary>🏛️ <span class="ko">가볼 만한 곳</span><span class="en">Places to Visit</span></summary>
           <div class="sub-body">
             <ul class="places">
@@ -1157,7 +1163,7 @@
           <span class="en">Check the plan for your unit. Tap an image to enlarge it.</span>
         </p>
 
-        <details class="sub">
+        <details class="sub" id="evac-2f">
           <summary>🏠 2F · ARA</summary>
           <div class="sub-body">
             <figure><img loading="lazy" src="img/evac-2f-exit.jpg" alt="2F evacuation plan from the exit" width="1080" height="810"><figcaption>2F · Exit</figcaption></figure>
@@ -1166,7 +1172,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="evac-3f">
           <summary>🏠 3F · MARU</summary>
           <div class="sub-body">
             <figure><img loading="lazy" src="img/evac-3f-exit.jpg" alt="3F evacuation plan from the exit" width="1080" height="810"><figcaption>3F · Exit</figcaption></figure>
@@ -1207,7 +1213,7 @@
 
         <h3><span class="ko">짐 보관</span><span class="en">Luggage Storage</span></h3>
 
-        <details class="sub">
+        <details class="sub" id="faq-luggage-before">
           <summary><span class="ko">체크인 전에 짐을 맡길 수 있나요?</span><span class="en">Can I drop off my luggage before check-in?</span></summary>
           <div class="sub-body">
             <p>
@@ -1228,7 +1234,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="faq-luggage-after">
           <summary><span class="ko">체크아웃 후에도 짐을 맡길 수 있나요?</span><span class="en">Can I leave my luggage after check-out?</span></summary>
           <div class="sub-body">
             <p>
@@ -1249,7 +1255,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="faq-luggage-safe">
           <summary><span class="ko">맡긴 짐은 안전한가요?</span><span class="en">Is my luggage safe there?</span></summary>
           <div class="sub-body">
             <p>
@@ -1265,7 +1271,7 @@
 
         <h3><span class="ko">체크인 · 체크아웃</span><span class="en">Check-in &amp; Check-out</span></h3>
 
-        <details class="sub">
+        <details class="sub" id="faq-early-checkin">
           <summary><span class="ko">더 일찍 체크인할 수 있나요?</span><span class="en">Can I check in earlier?</span></summary>
           <div class="sub-body">
             <p>
@@ -1283,7 +1289,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="faq-late-checkout">
           <summary><span class="ko">체크아웃 시간을 늦출 수 있나요?</span><span class="en">Can I check out later?</span></summary>
           <div class="sub-body">
             <p>
@@ -1297,7 +1303,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="faq-late-arrival">
           <summary><span class="ko">밤늦게 도착해도 되나요?</span><span class="en">Can I arrive late at night?</span></summary>
           <div class="sub-body">
             <p>
@@ -1313,7 +1319,7 @@
 
         <h3><span class="ko">비품 · 청소</span><span class="en">Amenities &amp; Cleaning</span></h3>
 
-        <details class="sub">
+        <details class="sub" id="faq-towels">
           <summary><span class="ko">수건은 어떤 것이 제공되나요?</span><span class="en">What towels are provided?</span></summary>
           <div class="sub-body">
             <p>
@@ -1327,7 +1333,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="faq-amenities">
           <summary><span class="ko">어떤 비품이 있나요?</span><span class="en">What amenities are provided?</span></summary>
           <div class="sub-body">
             <h4><span class="ko">준비되어 있습니다</span><span class="en">Provided</span></h4>
@@ -1343,7 +1349,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="faq-cleaning">
           <summary><span class="ko">숙박 중에 청소를 받을 수 있나요?</span><span class="en">Is cleaning available during my stay?</span></summary>
           <div class="sub-body">
             <p>
@@ -1357,7 +1363,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="faq-linens">
           <summary><span class="ko">사용한 수건과 침구는 어디에 두고 가나요?</span><span class="en">Where do I leave used towels and bedding?</span></summary>
           <div class="sub-body">
             <p>
@@ -1369,7 +1375,7 @@
 
         <h3><span class="ko">생활</span><span class="en">Daily Life</span></h3>
 
-        <details class="sub">
+        <details class="sub" id="faq-delivery">
           <summary><span class="ko">배달 음식을 시켜도 되나요?</span><span class="en">Can I order food delivery?</span></summary>
           <div class="sub-body">
             <p>
@@ -1401,7 +1407,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="faq-outlets">
           <summary><span class="ko">콘센트가 어떤 타입인가요? 제 플러그를 꽂을 수 있나요?</span><span class="en">What type of power outlet is there? Will my plug fit?</span></summary>
           <div class="sub-body">
             <p>
@@ -1422,7 +1428,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="faq-ac-remote">
           <summary><span class="ko">에어컨 리모컨은 어디 있나요?</span><span class="en">Where is the air conditioner remote?</span></summary>
           <div class="sub-body">
             <p>
@@ -1440,7 +1446,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="faq-ac-modes">
           <summary><span class="ko">방은 냉방, 거실은 난방처럼 따로 쓸 수 있나요?</span><span class="en">Can I cool one room and heat another?</span></summary>
           <div class="sub-body">
             <p>
@@ -1458,7 +1464,7 @@
           </div>
         </details>
 
-        <details class="sub">
+        <details class="sub" id="faq-smoking">
           <summary><span class="ko">어디서 흡연할 수 있나요?</span><span class="en">Where can I smoke?</span></summary>
           <div class="sub-body">
             <p>
@@ -1474,7 +1480,7 @@
 
         <h3><span class="ko">교통</span><span class="en">Getting Here</span></h3>
 
-        <details class="sub">
+        <details class="sub" id="faq-airport">
           <summary><span class="ko">공항에서 어떻게 오나요?</span><span class="en">How do I get here from the airport?</span></summary>
           <div class="sub-body">
             <p>
@@ -1906,6 +1912,51 @@
       syncBar();
       window.addEventListener('scroll', syncBar, { passive: true });
       window.addEventListener('resize', syncBar);
+
+      /* ---- 🔗 copy a direct link to each sub-item ----
+         Added by script so the chatbot, which reads the page's HTML, never
+         sees the button labels. */
+      document.querySelectorAll('details.sub[id] > .sub-body').forEach(function (body) {
+        var id = body.parentElement.id;
+        var row = document.createElement('div');
+        row.className = 'copylink-row';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'copylink';
+        btn.innerHTML = '<span class="ko">🔗 링크 복사</span><span class="en">🔗 Copy link</span>';
+        row.appendChild(btn);
+        body.insertBefore(row, body.firstChild);
+
+        btn.addEventListener('click', function () {
+          var url = location.origin + location.pathname + '#' + id;
+          copyText(url).then(function () {
+            btn.classList.add('done');
+            btn.innerHTML = '<span class="ko">✓ 복사됨</span><span class="en">✓ Copied</span>';
+            setTimeout(function () {
+              btn.classList.remove('done');
+              btn.innerHTML = '<span class="ko">🔗 링크 복사</span><span class="en">🔗 Copy link</span>';
+            }, 1800);
+          }, function () { window.prompt('', url); });
+        });
+      });
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text);
+        }
+        return new Promise(function (resolve, reject) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { }
+          document.body.removeChild(ta);
+          ok ? resolve() : reject();
+        });
+      }
 
       /* ---- open the section an anchor points to ---- */
       function openTarget(hash) {
