@@ -852,7 +852,7 @@
       <summary><span class="ico">🎛️</span><span class="ko">가전 사용법</span><span class="en">Appliances</span></summary>
       <div class="sec-body">
 
-        <details class="sub">
+        <details class="sub" id="aircon">
           <summary>❄️ <span class="ko">에어컨 · 난방</span><span class="en">Air Conditioner &amp; Heater</span></summary>
           <div class="sub-body">
             <p>
@@ -1434,8 +1434,8 @@
               <span class="en">There is no separate remote in the living room. Point a bedroom remote at the living-room unit to control it.</span>
             </p>
             <div class="note">
-              <span class="ko">버튼별 사용법은 <a href="#appliances">가전 사용법</a>에서 확인하실 수 있습니다.</span>
-              <span class="en">For what each button does, see <a href="#appliances">Appliances</a>.</span>
+              <span class="ko">버튼별 사용법은 <a href="#aircon">가전 사용법</a>에서 확인하실 수 있습니다.</span>
+              <span class="en">For what each button does, see <a href="#aircon">Appliances</a>.</span>
             </div>
           </div>
         </details>
@@ -1452,8 +1452,8 @@
               <span class="en">You can still <strong>set a different temperature</strong> on each unit.</span>
             </p>
             <div class="note">
-              <span class="ko">모드는 리모컨의 [운전선택] 버튼으로 바꿀 수 있습니다. 자세한 내용은 <a href="#appliances">가전 사용법</a>을 참고해 주세요.</span>
-              <span class="en">Change the mode with the [Mode] button on the remote. See <a href="#appliances">Appliances</a> for details.</span>
+              <span class="ko">모드는 리모컨의 [운전선택] 버튼으로 바꿀 수 있습니다. 자세한 내용은 <a href="#aircon">가전 사용법</a>을 참고해 주세요.</span>
+              <span class="en">Change the mode with the [Mode] button on the remote. See <a href="#aircon">Appliances</a> for details.</span>
             </div>
           </div>
         </details>
@@ -1912,7 +1912,11 @@
         if (!hash || hash.length < 2) return null;
         var el;
         try { el = document.querySelector(hash); } catch (e) { return null; }
-        if (el && el.tagName === 'DETAILS') el.open = true;
+        /* Open the target and every section around it, so a link to a
+           sub-item (e.g. #aircon) is visible even when its section is closed. */
+        for (var d = el; d; d = d.parentElement) {
+          if (d.tagName === 'DETAILS') d.open = true;
+        }
         return el;
       }
 
@@ -1938,7 +1942,7 @@
         setTimeout(function () { jumpTo(el); }, 350);
       }
 
-      document.querySelectorAll('.secnav a, .quick a[href^="#"], .jumplinks a').forEach(function (a) {
+      document.querySelectorAll('.secnav a, .quick a[href^="#"], .jumplinks a, .sub-body a[href^="#"]').forEach(function (a) {
         a.addEventListener('click', function () { openTarget(a.getAttribute('href')); });
       });
       window.addEventListener('hashchange', revealFromHash);
