@@ -42,8 +42,23 @@
     }
 
     /* ---------- language switching ---------- */
-    html[data-lang="ko"] .en,
-    html[data-lang="en"] .ko { display: none !important; }
+    html:not([data-lang="ko"]) .ko,
+    html:not([data-lang="en"]) .en,
+    html:not([data-lang="zh"]) .zh,
+    html:not([data-lang="ja"]) .ja { display: none !important; }
+
+    /* 한자는 언어마다 글자 모양이 달라서, 중국어·일본어에는 그 언어 글꼴을 씁니다.
+       keep-all 은 띄어쓰기가 없는 중·일 문장을 줄바꿈하지 못하게 하므로 끕니다. */
+    html[data-lang="zh"] {
+      --sans: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --serif: 'Georgia', 'Songti SC', 'Noto Serif SC', serif;
+    }
+    html[data-lang="ja"] {
+      --sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --serif: 'Georgia', 'Hiragino Mincho ProN', 'Noto Serif JP', serif;
+    }
+    html[data-lang="zh"] body,
+    html[data-lang="ja"] body { word-break: normal; line-break: strict; }
 
     /* ---------- layout ---------- */
     .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px 64px; }
@@ -82,7 +97,7 @@
       transition: border-color 0.25s ease, background 0.25s ease;
     }
     .lang-toggle button {
-      padding: 6px 13px; font-size: 0.78rem; font-family: inherit; font-weight: 600;
+      padding: 6px 10px; font-size: 0.78rem; font-family: inherit; font-weight: 600;
       border: none; cursor: pointer; background: transparent; color: rgba(255, 255, 255, 0.78);
       transition: background 0.15s, color 0.15s;
     }
@@ -159,7 +174,6 @@
     .quick a:active, .quick button:active { background: #f3efe9; }
     .nbcard { display: flex; align-items: center; gap: 14px; margin: -12px 0 26px; padding: 15px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); text-decoration: none; }
     .nbcard.inset { margin: 0 0 14px; }
-    .langnote { margin: -12px 0 26px; padding: 12px 16px; border-radius: var(--radius); background: #f3efe9; color: var(--body); font-size: .9rem; line-height: 1.6; }
     .nbcard .ico { font-size: 1.5rem; line-height: 1; }
     .nbcard .txt { flex: 1; display: flex; flex-direction: column; }
     .nbcard b { font-size: 1rem; }
@@ -491,15 +505,16 @@
     (function () {
       var l = null;
       try { l = localStorage.getItem('arangjae-guide-lang'); } catch (e) { }
-      if (l !== 'ko' && l !== 'en') {
-        // 메인·동네 가이드에서 고른 언어(4개 국어)를 이어받고, 없으면 브라우저 언어를 따릅니다.
-        // 이 가이드는 한/영만 있으므로 일본어·중국어는 영어로 보여 줍니다.
+      var LANGS = ['ko', 'en', 'zh', 'ja'];
+      if (LANGS.indexOf(l) < 0) {
+        // 메인·동네 가이드에서 고른 언어를 이어받고, 없으면 브라우저 언어를 따릅니다.
         var site = null;
         try { site = localStorage.getItem('arangjae-lang'); } catch (e) { }
-        l = (site || navigator.language || 'en').toLowerCase().indexOf('ko') === 0 ? 'ko' : 'en';
+        l = LANGS.indexOf(site) >= 0 ? site : (navigator.language || 'en').toLowerCase().slice(0, 2);
+        if (LANGS.indexOf(l) < 0) l = 'en';
       }
       document.documentElement.setAttribute('data-lang', l);
-      document.documentElement.setAttribute('lang', l);
+      document.documentElement.setAttribute('lang', l === 'zh' ? 'zh-Hans' : l);
     })();
   </script>
 </head>
@@ -512,6 +527,8 @@
       <div class="lang-toggle" role="group" aria-label="Language">
         <button type="button" data-setlang="ko" aria-pressed="true">KR</button>
         <button type="button" data-setlang="en" aria-pressed="false">EN</button>
+        <button type="button" data-setlang="zh" aria-pressed="false">中文</button>
+        <button type="button" data-setlang="ja" aria-pressed="false">日本語</button>
       </div>
     </div>
   </div>
@@ -526,10 +543,14 @@
       <h1>
         <span class="ko">아랑재에 오신 것을<br>환영합니다</span>
         <span class="en">Welcome to<br>Arangjae Hostel</span>
+        <span class="zh">欢迎来到<br>Arangjae</span>
+        <span class="ja">ようこそ<br>アランジェへ</span>
       </h1>
       <p class="lede">
         <span class="ko">편안한 머무름을 위한 안내를 모았습니다.</span>
         <span class="en">Everything you need for a comfortable stay.</span>
+        <span class="zh">舒适入住所需的信息都在这里。</span>
+        <span class="ja">快適にお過ごしいただくためのご案内をまとめました。</span>
       </p>
 
       <a class="scrollcue" href="#start">Scroll<i></i></a>
@@ -552,23 +573,21 @@
     <nav class="quick">
       <button type="button" class="copybtn-plain" data-copy="서울특별시 중구 마른내로12길 7-1">
         <span class="ico">📋</span>
-        <span class="ko">주소 복사</span><span class="en">Copy address</span>
+        <span class="ko">주소 복사</span><span class="en">Copy address</span><span class="zh">复制地址</span><span class="ja">住所をコピー</span>
       </button>
       <a href="https://www.google.com/maps/search/?api=1&query=%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%A4%91%EA%B5%AC%20%EB%A7%88%EB%A5%B8%EB%82%B4%EB%A1%9C12%EA%B8%B8%207-1" target="_blank" rel="noopener">
         <span class="ico">🗺️</span>
-        <span class="ko">지도 열기</span><span class="en">Open map</span>
+        <span class="ko">지도 열기</span><span class="en">Open map</span><span class="zh">打开地图</span><span class="ja">地図を開く</span>
       </a>
       <button type="button" class="copybtn-plain" data-copy="arangjae1004*">
         <span class="ico">📶</span>
-        <span class="ko">Wi-Fi 복사</span><span class="en">Copy Wi-Fi</span>
+        <span class="ko">Wi-Fi 복사</span><span class="en">Copy Wi-Fi</span><span class="zh">复制 Wi-Fi</span><span class="ja">Wi-Fiをコピー</span>
       </button>
       <a href="#contact">
         <span class="ico">💬</span>
-        <span class="ko">문의하기</span><span class="en">Contact us</span>
+        <span class="ko">문의하기</span><span class="en">Contact us</span><span class="zh">联系我们</span><span class="ja">お問い合わせ</span>
       </a>
     </nav>
-
-    <p class="langnote" id="langNote" hidden></p>
 
     <a class="nbcard ko" href="../neighborhood/#ko">
       <span class="ico">🚶</span>
@@ -580,32 +599,42 @@
       <span class="txt"><b>Neighborhood Guide</b><small>Markets, old noodle houses and walks nearby</small></span>
       <span class="go">›</span>
     </a>
+    <a class="nbcard zh" href="../neighborhood/#zh">
+      <span class="ico">🚶</span>
+      <span class="txt"><b>街区指南</b><small>步行可达的市场、冷面老店和散步路线</small></span>
+      <span class="go">›</span>
+    </a>
+    <a class="nbcard ja" href="../neighborhood/#ja">
+      <span class="ico">🚶</span>
+      <span class="txt"><b>まち歩きガイド</b><small>歩いて行ける市場、老舗の冷麺店、散歩コース</small></span>
+      <span class="go">›</span>
+    </a>
 
     <nav class="secnav">
-      <a href="#directions"><span class="ko">오시는 길</span><span class="en">Directions</span></a>
-      <a href="#parking"><span class="ko">주차</span><span class="en">Parking</span></a>
+      <a href="#directions"><span class="ko">오시는 길</span><span class="en">Directions</span><span class="zh">交通</span><span class="ja">アクセス</span></a>
+      <a href="#parking"><span class="ko">주차</span><span class="en">Parking</span><span class="zh">停车</span><span class="ja">駐車場</span></a>
       <a href="#wifi">Wi-Fi</a>
-      <a href="#appliances"><span class="ko">가전</span><span class="en">Appliances</span></a>
-      <a href="#waste"><span class="ko">쓰레기</span><span class="en">Waste</span></a>
-      <a href="#rules"><span class="ko">이용 규칙</span><span class="en">Rules</span></a>
-      <a href="#nearby"><span class="ko">주변</span><span class="en">Nearby</span></a>
-      <a href="#emergency"><span class="ko">비상</span><span class="en">Emergency</span></a>
+      <a href="#appliances"><span class="ko">가전</span><span class="en">Appliances</span><span class="zh">电器</span><span class="ja">家電</span></a>
+      <a href="#waste"><span class="ko">쓰레기</span><span class="en">Waste</span><span class="zh">垃圾</span><span class="ja">ゴミ</span></a>
+      <a href="#rules"><span class="ko">이용 규칙</span><span class="en">Rules</span><span class="zh">规则</span><span class="ja">ルール</span></a>
+      <a href="#nearby"><span class="ko">주변</span><span class="en">Nearby</span><span class="zh">周边</span><span class="ja">周辺</span></a>
+      <a href="#emergency"><span class="ko">비상</span><span class="en">Emergency</span><span class="zh">紧急</span><span class="ja">緊急</span></a>
       <a href="#faq">FAQ</a>
     </nav>
 
     <!-- ============ DIRECTIONS ============ -->
     <details class="sec" id="directions" open>
-      <summary><span class="ico">📍</span><span class="ko">오시는 길</span><span class="en">Getting Here</span></summary>
+      <summary><span class="ico">📍</span><span class="ko">오시는 길</span><span class="en">Getting Here</span><span class="zh">交通指南</span><span class="ja">アクセス</span></summary>
       <div class="sec-body">
 
-        <h3><span class="ko">주소</span><span class="en">Address</span></h3>
+        <h3><span class="ko">주소</span><span class="en">Address</span><span class="zh">地址</span><span class="ja">住所</span></h3>
         <div class="copyrow">
           <div class="val">
-            <small class="ko">한국어</small><small class="en">KOREAN</small>
+            <small class="ko">한국어</small><small class="en">KOREAN</small><small class="zh">韩文</small><small class="ja">韓国語</small>
             서울특별시 중구 마른내로12길 7-1 (2층·3층)
           </div>
           <button type="button" class="copybtn" data-copy="서울특별시 중구 마른내로12길 7-1">
-            <span class="ko">복사</span><span class="en">Copy</span>
+            <span class="ko">복사</span><span class="en">Copy</span><span class="zh">复制</span><span class="ja">コピー</span>
           </button>
         </div>
         <div class="copyrow">
@@ -614,7 +643,7 @@
             2F–3F, 7-1 Mareunnae-ro 12-gil, Jung-gu, Seoul
           </div>
           <button type="button" class="copybtn" data-copy="2F-3F, 7-1 Mareunnae-ro 12-gil, Jung-gu, Seoul, South Korea">
-            <span class="ko">복사</span><span class="en">Copy</span>
+            <span class="ko">복사</span><span class="en">Copy</span><span class="zh">复制</span><span class="ja">コピー</span>
           </button>
         </div>
         <div class="note ko">
@@ -623,121 +652,157 @@
         <div class="note en">
           When taking a taxi, showing the Korean address is the most reliable way to get here.
         </div>
+        <div class="note zh">
+          乘坐出租车时，出示韩文地址最为准确。
+        </div>
+        <div class="note ja">
+          タクシーをご利用の際は、韓国語の住所を見せるのが最も確実です。
+        </div>
         <div class="btnrow">
           <a class="btn primary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%A4%91%EA%B5%AC%20%EB%A7%88%EB%A5%B8%EB%82%B4%EB%A1%9C12%EA%B8%B8%207-1">🗺️ Google Maps</a>
-          <a class="btn" target="_blank" rel="noopener" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%A4%91%EA%B5%AC%20%EB%A7%88%EB%A5%B8%EB%82%B4%EB%A1%9C12%EA%B8%B8%207-1">🇰🇷 <span class="ko">네이버 지도</span><span class="en">Naver Map</span></a>
+          <a class="btn" target="_blank" rel="noopener" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%A4%91%EA%B5%AC%20%EB%A7%88%EB%A5%B8%EB%82%B4%EB%A1%9C12%EA%B8%B8%207-1">🇰🇷 <span class="ko">네이버 지도</span><span class="en">Naver Map</span><span class="zh">Naver 地图</span><span class="ja">Naver Map</span></a>
         </div>
 
-        <h3><span class="ko">교통편</span><span class="en">Directions</span></h3>
+        <h3><span class="ko">교통편</span><span class="en">Directions</span><span class="zh">交通方式</span><span class="ja">交通手段</span></h3>
 
         <div class="route">
-          <div class="title"><span class="ko">지하철 · 을지로4가역 (2·5호선)</span><span class="en">Subway · Euljiro 4-ga Station (Line 2 · 5)</span></div>
+          <div class="title"><span class="ko">지하철 · 을지로4가역 (2·5호선)</span><span class="en">Subway · Euljiro 4-ga Station (Line 2 · 5)</span><span class="zh">地铁 · 乙支路4街站（2·5号线）</span><span class="ja">地下鉄 · 乙支路4街駅（2·5号線）</span></div>
           <div class="path">
             <span class="ko">8번 출구(엘리베이터) 또는 9번 출구(에스컬레이터) → 도보 → 아랑재</span>
             <span class="en">Exit 8 (elevator) or Exit 9 (escalator) → walk → Arangjae</span>
+            <span class="zh">8号出口（电梯）或9号出口（自动扶梯）→ 步行 → Arangjae</span>
+            <span class="ja">8番出口（エレベーター）または9番出口（エスカレーター）→ 徒歩 → アランジェ</span>
           </div>
-          <span class="mins"><span class="ko">도보 7분</span><span class="en">7 min walk</span></span>
+          <span class="mins"><span class="ko">도보 7분</span><span class="en">7 min walk</span><span class="zh">步行7分钟</span><span class="ja">徒歩7分</span></span>
           <figure><img loading="lazy" src="img/route-euljiro4.jpg" alt="Euljiro 4-ga Station route map" width="996" height="1000"></figure>
         </div>
 
         <div class="route">
-          <div class="title"><span class="ko">지하철 · 동대문역사문화공원역 (2·4·5호선)</span><span class="en">Subway · Dongdaemun History &amp; Culture Park Station (Line 2 · 4 · 5)</span></div>
+          <div class="title"><span class="ko">지하철 · 동대문역사문화공원역 (2·4·5호선)</span><span class="en">Subway · Dongdaemun History &amp; Culture Park Station (Line 2 · 4 · 5)</span><span class="zh">地铁 · 东大门历史文化公园站（2·4·5号线）</span><span class="ja">地下鉄 · 東大門歴史文化公園駅（2·4·5号線）</span></div>
           <div class="path">
             <span class="ko">6번 출구 → 도보 → 아랑재</span>
             <span class="en">Exit 6 → walk → Arangjae</span>
+            <span class="zh">6号出口 → 步行 → Arangjae</span>
+            <span class="ja">6番出口 → 徒歩 → アランジェ</span>
           </div>
-          <span class="mins"><span class="ko">도보 5분</span><span class="en">5 min walk</span></span>
+          <span class="mins"><span class="ko">도보 5분</span><span class="en">5 min walk</span><span class="zh">步行5分钟</span><span class="ja">徒歩5分</span></span>
           <figure><img loading="lazy" src="img/route-ddp.jpg" alt="Dongdaemun History and Culture Park Station route map" width="1000" height="1000"></figure>
         </div>
 
         <div class="route">
-          <div class="title"><span class="ko">지하철 · 충무로역 (3·4호선)</span><span class="en">Subway · Chungmuro Station (Line 3 · 4)</span></div>
+          <div class="title"><span class="ko">지하철 · 충무로역 (3·4호선)</span><span class="en">Subway · Chungmuro Station (Line 3 · 4)</span><span class="zh">地铁 · 忠武路站（3·4号线）</span><span class="ja">地下鉄 · 忠武路駅（3·4号線）</span></div>
           <div class="path">
             <span class="ko">1번 출구(에스컬레이터) → 도보 → 아랑재</span>
             <span class="en">Exit 1 (escalator) → walk → Arangjae</span>
+            <span class="zh">1号出口（自动扶梯）→ 步行 → Arangjae</span>
+            <span class="ja">1番出口（エスカレーター）→ 徒歩 → アランジェ</span>
           </div>
-          <span class="mins"><span class="ko">도보 10분</span><span class="en">10 min walk</span></span>
+          <span class="mins"><span class="ko">도보 10분</span><span class="en">10 min walk</span><span class="zh">步行10分钟</span><span class="ja">徒歩10分</span></span>
           <figure><img loading="lazy" src="img/route-chungmuro.jpg" alt="Chungmuro Station route map" width="1000" height="1000"></figure>
         </div>
 
         <div class="route">
-          <div class="title"><span class="ko">공항버스 6015</span><span class="en">Airport Bus 6015</span></div>
+          <div class="title"><span class="ko">공항버스 6015</span><span class="en">Airport Bus 6015</span><span class="zh">机场巴士 6015</span><span class="ja">空港バス 6015</span></div>
           <div class="path">
             <span class="ko">6015번 탑승 → 중구청·덕수중학교 정류장 하차 → 도보 → 아랑재</span>
             <span class="en">Take Bus 6015 → get off at Jung-gu Office / Duksu Middle School stop → walk → Arangjae</span>
+            <span class="zh">乘坐6015路 → 在“中区厅·德寿中学”站下车 → 步行 → Arangjae</span>
+            <span class="ja">6015番に乗車 → 「中区庁・徳寿中学校」停留所で下車 → 徒歩 → アランジェ</span>
           </div>
-          <span class="mins"><span class="ko">도보 5분</span><span class="en">5 min walk</span></span>
+          <span class="mins"><span class="ko">도보 5분</span><span class="en">5 min walk</span><span class="zh">步行5分钟</span><span class="ja">徒歩5分</span></span>
           <figure><img loading="lazy" src="img/route-airportbus.jpg" alt="Airport bus 6015 route map" width="1000" height="999"></figure>
         </div>
 
-        <h3><span class="ko">을지로4가역에서 걸어오기</span><span class="en">Walking from Euljiro 4-ga Station</span></h3>
+        <h3><span class="ko">을지로4가역에서 걸어오기</span><span class="en">Walking from Euljiro 4-ga Station</span><span class="zh">从乙支路4街站步行前往</span><span class="ja">乙支路4街駅からの道順</span></h3>
         <details class="sub" id="directions-photos">
-          <summary><span class="ko">사진으로 보는 상세 안내</span><span class="en">Step-by-step with photos</span></summary>
+          <summary><span class="ko">사진으로 보는 상세 안내</span><span class="en">Step-by-step with photos</span><span class="zh">图文详细指引</span><span class="ja">写真で見る詳しい道順</span></summary>
           <div class="sub-body">
             <figure>
               <img loading="lazy" src="img/walk-map.jpg" alt="Walking route overview map" width="995" height="1000">
-              <figcaption><span class="ko">전체 도보 경로</span><span class="en">Overall walking route</span></figcaption>
+              <figcaption><span class="ko">전체 도보 경로</span><span class="en">Overall walking route</span><span class="zh">步行路线全图</span><span class="ja">徒歩ルート全体</span></figcaption>
             </figure>
             <ol class="steps">
               <li>
                 <span class="ko">짐이 많으시다면 8번 출구로 나가기 전에 엘리베이터를 이용하세요. <strong>B5(승강장) → B1(대합실)</strong></span>
                 <span class="en">If you have a lot of luggage, use the elevator before heading to Exit 8. <strong>B5 (platform) → B1 (concourse)</strong></span>
+                <span class="zh">行李较多的话，请在前往8号出口之前乘坐电梯。<strong>B5（站台）→ B1（站厅）</strong></span>
+                <span class="ja">お荷物が多い場合は、8番出口に向かう前にエレベーターをご利用ください。<strong>B5（ホーム）→ B1（コンコース）</strong></span>
                 <figure><img loading="lazy" src="img/walk-01-elevator-b5.jpg" alt="Elevator from platform to concourse" width="1000" height="1000"></figure>
               </li>
               <li>
                 <span class="ko">이어서 <strong>B1(대합실) → 1F(출구)</strong> 엘리베이터를 타세요.</span>
                 <span class="en">Then take the elevator <strong>B1 (concourse) → 1F (exit)</strong>.</span>
+                <span class="zh">接着乘坐<strong>B1（站厅）→ 1F（出口）</strong>的电梯。</span>
+                <span class="ja">続いて<strong>B1（コンコース）→ 1F（出口）</strong>のエレベーターに乗ってください。</span>
                 <figure><img loading="lazy" src="img/walk-02-elevator-b1.jpg" alt="Elevator from concourse to street level" width="896" height="896"></figure>
               </li>
               <li>
                 <span class="ko">8번 출구로 나오면 이런 거리가 보입니다. 여기서부터 <strong>직진</strong>하세요.</span>
                 <span class="en">Once you come out of Exit 8 you will see this street. From here, <strong>go straight</strong>.</span>
+                <span class="zh">从8号出口出来后会看到这条街。从这里<strong>直走</strong>。</span>
+                <span class="ja">8番出口を出るとこの通りが見えます。ここから<strong>まっすぐ進んで</strong>ください。</span>
                 <figure><img loading="lazy" src="img/walk-03-exit8.jpg" alt="View of the street from Exit 8" width="1000" height="1000"></figure>
               </li>
               <li>
                 <span class="ko">사거리에서 <strong>좌회전</strong>합니다.</span>
                 <span class="en">Turn <strong>left</strong> at the four-way intersection.</span>
+                <span class="zh">在十字路口<strong>左转</strong>。</span>
+                <span class="ja">交差点で<strong>左折</strong>します。</span>
                 <figure><img loading="lazy" src="img/walk-04-intersection.jpg" alt="Four-way intersection, turn left" width="999" height="1000"></figure>
               </li>
               <li>
                 <span class="ko"><strong>오장동 흥남집</strong> 건물이 보이는 교차로에서 오른쪽 횡단보도를 건너, 흥남집 옆 골목으로 들어옵니다.</span>
                 <span class="en">At the intersection where you can see the <strong>Ojang-dong Heungnamjip</strong> building, cross the crosswalk on the right and enter the alley next to it.</span>
+                <span class="zh">在能看到<strong>五壮洞兴南家（오장동 흥남집）</strong>大楼的路口，走右侧的人行横道过马路，进入兴南家旁边的小巷。</span>
+                <span class="ja"><strong>オジャンドン・フンナムジプ（오장동 흥남집）</strong>の建物が見える交差点で右側の横断歩道を渡り、その隣の路地に入ります。</span>
                 <figure><img loading="lazy" src="img/walk-05-heungnamjip.jpg" alt="Crosswalk next to Ojang-dong Heungnamjip" width="999" height="999"></figure>
               </li>
               <li>
                 <span class="ko">사진 속 <strong>흰색 건물</strong>이 아랑재입니다.</span>
                 <span class="en">Arangjae is the <strong>white building</strong> shown in the photo.</span>
+                <span class="zh">照片中的<strong>白色建筑</strong>就是 Arangjae。</span>
+                <span class="ja">写真の<strong>白い建物</strong>がアランジェです。</span>
                 <figure><img loading="lazy" src="img/walk-06-building.jpg" alt="The white building where Arangjae is located" width="1000" height="1000"></figure>
               </li>
               <li>
                 <span class="ko"><strong>Arangjae</strong> 간판이 있는 건물 입구로 들어오세요.</span>
                 <span class="en">Enter through the building entrance with the <strong>Arangjae</strong> sign.</span>
+                <span class="zh">请从挂有<strong>Arangjae</strong>招牌的大楼入口进入。</span>
+                <span class="ja"><strong>Arangjae</strong>の看板がある建物の入口からお入りください。</span>
                 <figure><img loading="lazy" src="img/walk-07-entrance.jpg" alt="Building entrance" width="1000" height="1000"></figure>
               </li>
             </ol>
           </div>
         </details>
 
-        <h3><span class="ko">건물 안으로 들어오기</span><span class="en">Getting Inside</span></h3>
+        <h3><span class="ko">건물 안으로 들어오기</span><span class="en">Getting Inside</span><span class="zh">进入大楼</span><span class="ja">建物への入り方</span></h3>
         <ol class="steps">
           <li>
             <span class="ko">아랑재는 사진 속 <strong>흰색 건물</strong>입니다.</span>
             <span class="en">Arangjae is the <strong>white building</strong> shown in the photo.</span>
+            <span class="zh">照片中的<strong>白色建筑</strong>就是 Arangjae。</span>
+            <span class="ja">写真の<strong>白い建物</strong>がアランジェです。</span>
             <figure><img loading="lazy" src="img/bldg-exterior.jpg" alt="Arangjae building exterior" width="750" height="1000"></figure>
           </li>
           <li>
             <span class="ko">건물 입구로 들어오세요.</span>
             <span class="en">Enter through the building entrance.</span>
+            <span class="zh">请从大楼入口进入。</span>
+            <span class="ja">建物の入口からお入りください。</span>
             <figure><img loading="lazy" src="img/bldg-entrance.jpg" alt="Building entrance" width="1000" height="750"></figure>
           </li>
           <li>
             <span class="ko">엘리베이터를 타고 예약하신 층으로 올라오세요. <strong>2층 ARA(아라) · 3층 MARU(마루)</strong></span>
             <span class="en">Take the elevator to your floor. <strong>2F ARA · 3F MARU</strong></span>
+            <span class="zh">乘电梯到您预订的楼层。<strong>2楼 Ara · 3楼 Maru</strong></span>
+            <span class="ja">エレベーターでご予約の階へお上がりください。<strong>2階 アラ · 3階 マル</strong></span>
             <figure><img loading="lazy" src="img/bldg-elevator.jpg" alt="Elevator buttons showing 2F ARA and 3F MARU" width="896" height="896"></figure>
           </li>
           <li>
             <span class="ko">현관문 앞에서 도어락에 비밀번호를 입력하세요.</span>
             <span class="en">Enter the door code on the keypad at your unit door.</span>
+            <span class="zh">在房门前的密码锁上输入密码。</span>
+            <span class="ja">お部屋の玄関ドアのキーパッドに暗証番号を入力してください。</span>
             <div class="gallery">
               <figure><img loading="lazy" src="img/door-2f-ara.jpg" alt="2F ARA entrance door" width="1000" height="667"><figcaption>2F · ARA</figcaption></figure>
               <figure><img loading="lazy" src="img/door-3f-maru.jpg" alt="3F MARU entrance door" width="1000" height="667"><figcaption>3F · MARU</figcaption></figure>
@@ -757,6 +822,8 @@
               <p class="video-cap">
                 <span class="ko">도어락 여는 방법을 영상으로 보실 수 있습니다. 자막 언어를 선택하세요.</span>
                 <span class="en">Watch how to open the door lock. Choose your subtitle language.</span>
+                <span class="zh">可观看密码锁开门方法的视频。请选择字幕语言。</span>
+                <span class="ja">ドアロックの開け方を動画でご覧いただけます。字幕の言語を選んでください。</span>
               </p>
             </div>
           </li>
@@ -764,10 +831,14 @@
         <div class="warn">
           <span class="ko"><strong>현관 비밀번호는 게스트마다 다르며 수시로 변경됩니다.</strong><br>Airbnb 또는 Booking.com 메시지에서 확인해 주세요.</span>
           <span class="en"><strong>The entrance password is unique to each guest and changes frequently.</strong><br>Please check your Airbnb or Booking.com message.</span>
+          <span class="zh"><strong>入口密码因每位客人而异，并会不定期更改。</strong><br>请在 Airbnb 或 Booking.com 的消息中查看。</span>
+          <span class="ja"><strong>玄関の暗証番号はゲストごとに異なり、随時変更されます。</strong><br>Airbnb または Booking.com のメッセージでご確認ください。</span>
         </div>
         <div class="note">
           <span class="ko">체크인 후에는 Airbnb 메시지로 도착 알림을 남겨 주시면 감사하겠습니다. ♥</span>
           <span class="en">After check-in, we would appreciate a quick message on Airbnb to let us know you arrived. ♥</span>
+          <span class="zh">入住后，如能通过 Airbnb 消息告知我们您已到达，我们将不胜感激。♥</span>
+          <span class="ja">チェックイン後、Airbnb のメッセージで到着をお知らせいただけると嬉しいです。♥</span>
         </div>
 
       </div>
@@ -775,22 +846,24 @@
 
     <!-- ============ PARKING ============ -->
     <details class="sec" id="parking">
-      <summary><span class="ico">🅿️</span><span class="ko">주차 안내</span><span class="en">Parking</span></summary>
+      <summary><span class="ico">🅿️</span><span class="ko">주차 안내</span><span class="en">Parking</span><span class="zh">停车指南</span><span class="ja">駐車場のご案内</span></summary>
       <div class="sec-body">
 
         <div class="note">
           <span class="ko">아랑재에는 자체 주차장이 없습니다. 아래 <strong>인근 외부 주차장</strong>을 이용해 주세요.</span>
           <span class="en">Arangjae does not have its own parking lot. Please use one of the <strong>nearby public parking garages</strong> below.</span>
+          <span class="zh">Arangjae 没有自有停车场。请使用下方的<strong>附近公共停车场</strong>。</span>
+          <span class="ja">アランジェには専用駐車場がありません。下記の<strong>近隣の駐車場</strong>をご利用ください。</span>
         </div>
 
-        <h3><span class="ko">① 아마노 센트마 상가주차장 (추천)</span><span class="en">① Amano Centma Parking (recommended)</span></h3>
+        <h3><span class="ko">① 아마노 센트마 상가주차장 (추천)</span><span class="en">① Amano Centma Parking (recommended)</span><span class="zh">① Amano Centma 停车场（推荐）</span><span class="ja">① アマノ・セントマ駐車場（おすすめ）</span></h3>
         <div class="kv">
-          <div><dt class="ko">위치</dt><dt class="en">Address</dt><dd>서울 중구 오장동 127-1</dd></div>
-          <div><dt class="ko">거리</dt><dt class="en">Distance</dt><dd><span class="ko">아랑재에서 도보 약 4분</span><span class="en">About a 4-minute walk from Arangjae</span></dd></div>
-          <div><dt class="ko">형태</dt><dt class="en">Type</dt><dd><span class="ko">지하 주차장 · 입구와 출구 게이트가 다릅니다</span><span class="en">Underground · the entrance and exit gates are separate</span></dd></div>
-          <div><dt class="ko">3시간권</dt><dt class="en">3 hours</dt><dd><span class="ko">평일 7,000원</span><span class="en">KRW 7,000 (weekdays)</span></dd></div>
-          <div><dt class="ko">6시간권</dt><dt class="en">6 hours</dt><dd><span class="ko">평일 11,000원</span><span class="en">KRW 11,000 (weekdays)</span></dd></div>
-          <div><dt class="ko">오후권</dt><dt class="en">12 hours</dt><dd><span class="ko">평일 11,000원 (12시간)</span><span class="en">KRW 11,000 (weekdays)</span></dd></div>
+          <div><dt class="ko">위치</dt><dt class="en">Address</dt><dt class="zh">地址</dt><dt class="ja">住所</dt><dd>서울 중구 오장동 127-1</dd></div>
+          <div><dt class="ko">거리</dt><dt class="en">Distance</dt><dt class="zh">距离</dt><dt class="ja">距離</dt><dd><span class="ko">아랑재에서 도보 약 4분</span><span class="en">About a 4-minute walk from Arangjae</span><span class="zh">距 Arangjae 步行约4分钟</span><span class="ja">アランジェから徒歩約4分</span></dd></div>
+          <div><dt class="ko">형태</dt><dt class="en">Type</dt><dt class="zh">类型</dt><dt class="ja">タイプ</dt><dd><span class="ko">지하 주차장 · 입구와 출구 게이트가 다릅니다</span><span class="en">Underground · the entrance and exit gates are separate</span><span class="zh">地下停车场 · 入口与出口闸门不同</span><span class="ja">地下駐車場 · 入口と出口のゲートが別々です</span></dd></div>
+          <div><dt class="ko">3시간권</dt><dt class="en">3 hours</dt><dt class="zh">3小时</dt><dt class="ja">3時間</dt><dd><span class="ko">평일 7,000원</span><span class="en">KRW 7,000 (weekdays)</span><span class="zh">7,000韩元（平日）</span><span class="ja">7,000ウォン（平日）</span></dd></div>
+          <div><dt class="ko">6시간권</dt><dt class="en">6 hours</dt><dt class="zh">6小时</dt><dt class="ja">6時間</dt><dd><span class="ko">평일 11,000원</span><span class="en">KRW 11,000 (weekdays)</span><span class="zh">11,000韩元（平日）</span><span class="ja">11,000ウォン（平日）</span></dd></div>
+          <div><dt class="ko">오후권</dt><dt class="en">Afternoon pass</dt><dt class="zh">下午券</dt><dt class="ja">午後券</dt><dd><span class="ko">평일 11,000원 (12시간)</span><span class="en">KRW 11,000 (weekdays, 12 hours)</span><span class="zh">11,000韩元（平日，12小时）</span><span class="ja">11,000ウォン（平日・12時間）</span></dd></div>
         </div>
 
         <div class="warn">
@@ -800,10 +873,16 @@
           <span class="en"><strong>⚠️ You must buy the parking pass BEFORE you park.</strong><br>
             ① Buy a pass in the <strong>Modu Parking (모두의 주차장)</strong> app → ② Enter the garage and park<br>
             Passes cannot be purchased after you have already parked.</span>
+          <span class="zh"><strong>⚠️ 请务必在停车之前先购买停车券。</strong><br>
+            ① 在 <strong>Modu Parking（모두의 주차장）</strong> App 中购买停车券 → ② 驶入停车场并停车<br>
+            停车后将无法再购买停车券。</span>
+          <span class="ja"><strong>⚠️ 必ず駐車する前に駐車券を購入してください。</strong><br>
+            ① <strong>Modu Parking（모두의 주차장）</strong>アプリで駐車券を購入 → ② 駐車場に入って駐車<br>
+            駐車した後は駐車券を購入できません。</span>
         </div>
 
         <div class="btnrow">
-          <a class="btn primary" target="_blank" rel="noopener" href="https://map.naver.com/p/search/%EC%95%84%EB%A7%88%EB%85%B8%20%EC%84%BC%ED%8A%B8%EB%A7%88%20%EC%83%81%EA%B0%80%EC%A3%BC%EC%B0%A8%EC%9E%A5">🗺️ <span class="ko">네이버 지도</span><span class="en">Naver Map</span></a>
+          <a class="btn primary" target="_blank" rel="noopener" href="https://map.naver.com/p/search/%EC%95%84%EB%A7%88%EB%85%B8%20%EC%84%BC%ED%8A%B8%EB%A7%88%20%EC%83%81%EA%B0%80%EC%A3%BC%EC%B0%A8%EC%9E%A5">🗺️ <span class="ko">네이버 지도</span><span class="en">Naver Map</span><span class="zh">Naver 地图</span><span class="ja">Naver Map</span></a>
           <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%EC%84%9C%EC%9A%B8%20%EC%A4%91%EA%B5%AC%20%EC%98%A4%EC%9E%A5%EB%8F%99%20127-1">Google Maps</a>
         </div>
         <div class="btnrow">
@@ -811,21 +890,23 @@
           <a class="btn" target="_blank" rel="noopener" href="https://play.google.com/store/search?q=%EB%AA%A8%EB%91%90%EC%9D%98%20%EC%A3%BC%EC%B0%A8%EC%9E%A5&c=apps">▶️ Google Play</a>
         </div>
 
-        <h3><span class="ko">② 묵정공원 공영주차장 (대안)</span><span class="en">② Mukjeong Park Public Parking (alternative)</span></h3>
+        <h3><span class="ko">② 묵정공원 공영주차장 (대안)</span><span class="en">② Mukjeong Park Public Parking (alternative)</span><span class="zh">② 墨井公园公营停车场（备选）</span><span class="ja">② 墨井公園公営駐車場（代替）</span></h3>
         <div class="kv">
-          <div><dt class="ko">위치</dt><dt class="en">Address</dt><dd>서울 중구 퇴계로45길 32-45</dd></div>
-          <div><dt class="ko">규모</dt><dt class="en">Capacity</dt><dd><span class="ko">공영 주차장 · 총 491면</span><span class="en">Public parking · 491 spaces</span></dd></div>
-          <div><dt class="ko">요금</dt><dt class="en">Rate</dt><dd><span class="ko">5분당 450원 (시간당 5,400원)</span><span class="en">KRW 450 per 5 min (KRW 5,400 / hour)</span></dd></div>
-          <div><dt class="ko">결제</dt><dt class="en">Payment</dt><dd><span class="ko">현장 결제 (앱 주차권 구매 미지원)</span><span class="en">Pay on site (no app passes available)</span></dd></div>
+          <div><dt class="ko">위치</dt><dt class="en">Address</dt><dt class="zh">地址</dt><dt class="ja">住所</dt><dd>서울 중구 퇴계로45길 32-45</dd></div>
+          <div><dt class="ko">규모</dt><dt class="en">Capacity</dt><dt class="zh">规模</dt><dt class="ja">規模</dt><dd><span class="ko">공영 주차장 · 총 491면</span><span class="en">Public parking · 491 spaces</span><span class="zh">公营停车场 · 共491个车位</span><span class="ja">公営駐車場 · 全491台</span></dd></div>
+          <div><dt class="ko">요금</dt><dt class="en">Rate</dt><dt class="zh">收费</dt><dt class="ja">料金</dt><dd><span class="ko">5분당 450원 (시간당 5,400원)</span><span class="en">KRW 450 per 5 min (KRW 5,400 / hour)</span><span class="zh">每5分钟450韩元（每小时5,400韩元）</span><span class="ja">5分ごとに450ウォン（1時間あたり5,400ウォン）</span></dd></div>
+          <div><dt class="ko">결제</dt><dt class="en">Payment</dt><dt class="zh">支付</dt><dt class="ja">支払い</dt><dd><span class="ko">현장 결제 (앱 주차권 구매 미지원)</span><span class="en">Pay on site (no app passes available)</span><span class="zh">现场支付（不支持 App 停车券）</span><span class="ja">現地で精算（アプリの駐車券は利用不可）</span></dd></div>
         </div>
         <div class="btnrow">
-          <a class="btn" target="_blank" rel="noopener" href="https://map.naver.com/p/search/%EB%AC%B5%EC%A0%95%EA%B3%B5%EC%9B%90%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5">🗺️ <span class="ko">네이버 지도</span><span class="en">Naver Map</span></a>
+          <a class="btn" target="_blank" rel="noopener" href="https://map.naver.com/p/search/%EB%AC%B5%EC%A0%95%EA%B3%B5%EC%9B%90%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5">🗺️ <span class="ko">네이버 지도</span><span class="en">Naver Map</span><span class="zh">Naver 地图</span><span class="ja">Naver Map</span></a>
           <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%EC%84%9C%EC%9A%B8%20%EC%A4%91%EA%B5%AC%20%ED%87%B4%EA%B3%84%EB%A1%9C45%EA%B8%B8%2032-45">Google Maps</a>
         </div>
 
         <div class="note">
           <span class="ko">주차 요금은 변경될 수 있습니다. 이용 전 앱이나 현장 안내판에서 최종 요금을 확인해 주세요.</span>
           <span class="en">Parking rates may change. Please confirm the current rate in the app or on site before parking.</span>
+          <span class="zh">停车费可能会有变动。停车前请在 App 或现场告示牌上确认最新收费。</span>
+          <span class="ja">駐車料金は変更される場合があります。ご利用前にアプリまたは現地の案内板で最新の料金をご確認ください。</span>
         </div>
 
       </div>
@@ -837,17 +918,19 @@
       <div class="sec-body">
         <div class="copyrow">
           <div class="val"><small>NETWORK (SSID)</small>ARANGJAE</div>
-          <button type="button" class="copybtn" data-copy="ARANGJAE"><span class="ko">복사</span><span class="en">Copy</span></button>
+          <button type="button" class="copybtn" data-copy="ARANGJAE"><span class="ko">복사</span><span class="en">Copy</span><span class="zh">复制</span><span class="ja">コピー</span></button>
         </div>
         <div class="copyrow">
-          <div class="val"><small class="ko">비밀번호</small><small class="en">PASSWORD</small>arangjae1004*</div>
-          <button type="button" class="copybtn" data-copy="arangjae1004*"><span class="ko">복사</span><span class="en">Copy</span></button>
+          <div class="val"><small class="ko">비밀번호</small><small class="en">PASSWORD</small><small class="zh">密码</small><small class="ja">パスワード</small>arangjae1004*</div>
+          <button type="button" class="copybtn" data-copy="arangjae1004*"><span class="ko">복사</span><span class="en">Copy</span><span class="zh">复制</span><span class="ja">コピー</span></button>
         </div>
         <figure>
           <img loading="lazy" src="img/wifi-qr.jpg" alt="Wi-Fi QR code" width="749" height="1000">
           <figcaption>
             <span class="ko">카메라로 QR 코드를 스캔하면 자동으로 연결됩니다.</span>
             <span class="en">Scan the QR code with your camera to connect automatically.</span>
+            <span class="zh">用相机扫描二维码即可自动连接。</span>
+            <span class="ja">カメラでQRコードを読み取ると自動で接続されます。</span>
           </figcaption>
         </figure>
       </div>
@@ -855,19 +938,23 @@
 
     <!-- ============ APPLIANCES ============ -->
     <details class="sec" id="appliances">
-      <summary><span class="ico">🎛️</span><span class="ko">가전 사용법</span><span class="en">Appliances</span></summary>
+      <summary><span class="ico">🎛️</span><span class="ko">가전 사용법</span><span class="en">Appliances</span><span class="zh">电器使用说明</span><span class="ja">家電の使い方</span></summary>
       <div class="sec-body">
 
         <details class="sub" id="aircon">
-          <summary>❄️ <span class="ko">에어컨 · 난방</span><span class="en">Air Conditioner &amp; Heater</span></summary>
+          <summary>❄️ <span class="ko">에어컨 · 난방</span><span class="en">Air Conditioner &amp; Heater</span><span class="zh">空调 · 暖气</span><span class="ja">エアコン · 暖房</span></summary>
           <div class="sub-body">
             <p>
               <span class="ko">방 2곳과 거실 1곳에 <strong>냉난방기가 모두 3대</strong> 있습니다. 리모컨의 <strong>[운전선택]</strong> 버튼으로 냉방과 난방을 바꿀 수 있습니다.</span>
               <span class="en">There are <strong>three heating/cooling units</strong>: one in each of the two bedrooms and one in the living room. Use the <strong>[Mode]</strong> button on the remote to switch between Cooling and Heating.</span>
+              <span class="zh">两间卧室和客厅各有一台，<strong>共3台冷暖空调</strong>。使用遥控器上的<strong>[运转选择]（운전선택）</strong>按钮切换制冷和制热。</span>
+              <span class="ja">寝室2室とリビングに1台ずつ、<strong>冷暖房機が全部で3台</strong>あります。リモコンの<strong>［運転選択］（운전선택）</strong>ボタンで冷房と暖房を切り替えられます。</span>
             </p>
             <p>
               <span class="ko">리모컨은 <strong>각 방 입구 벽에 하나씩</strong> 거치되어 있습니다. 거실에는 리모컨이 없으니, 방에 있는 리모컨을 거실 기기 쪽으로 향하게 하고 조작해 주세요.</span>
               <span class="en">Each bedroom has <strong>its own remote, mounted on the wall by the room entrance</strong>. There is no remote in the living room, so point a bedroom remote at the living-room unit to control it.</span>
+              <span class="zh">遥控器<strong>挂在每间卧室入口处的墙上，各一个</strong>。客厅没有遥控器，请将卧室的遥控器对准客厅的机器进行操作。</span>
+              <span class="ja">リモコンは<strong>各寝室の入口の壁に1台ずつ</strong>掛けてあります。リビングにはリモコンがないため、寝室のリモコンをリビングの機器に向けて操作してください。</span>
             </p>
             <div class="warn">
               <span class="ko"><strong>3대는 항상 같은 모드로만 작동합니다</strong><br>
@@ -876,85 +963,97 @@
               <span class="en"><strong>All three units must run in the same mode</strong><br>
                 · You can't cool one space while heating another. They must all be on Cooling or all on Heating.<br>
                 · You can still <strong>set a different temperature</strong> on each unit.</span>
+              <span class="zh"><strong>3台空调只能以同一模式运行</strong><br>
+                · 不能一处制冷、另一处制热。必须全部制冷或全部制热。<br>
+                · 不过<strong>每台可以设置不同的温度</strong>。</span>
+              <span class="ja"><strong>3台は常に同じモードでのみ運転します</strong><br>
+                · 一部屋は冷房、別の部屋は暖房といった使い方はできません。すべて冷房か、すべて暖房にしてください。<br>
+                · ただし、<strong>温度は機器ごとに個別に</strong>設定できます。</span>
             </div>
             <figure>
               <img loading="lazy" src="img/appl-ac-remote.png" alt="Air conditioner remote control diagram" width="700" height="1384">
               <figcaption>
                 <span class="ko">번호는 아래 설명과 같습니다. 이미지를 누르면 크게 볼 수 있습니다.</span>
                 <span class="en">The numbers match the list below. Tap the image to enlarge.</span>
+                <span class="zh">编号与下方说明对应。点击图片可放大查看。</span>
+                <span class="ja">番号は下の説明に対応しています。画像をタップすると拡大できます。</span>
               </figcaption>
             </figure>
             <ol>
-              <li><strong><span class="ko">전원</span><span class="en">Power</span></strong> — <span class="ko">에어컨 전원을 켜고 끕니다.</span><span class="en">Turns the air conditioner on or off.</span></li>
-              <li><strong><span class="ko">운전선택</span><span class="en">Mode Selection</span></strong> — <span class="ko">냉방이나 난방 같은 운전 모드를 선택할 수 있습니다. 3대 모두 같은 모드로 맞춰 주세요.</span><span class="en">Selects operation modes such as Cooling or Heating. Keep all three units on the same mode.</span></li>
-              <li><strong><span class="ko">상하바람</span><span class="en">Vertical Airflow</span></strong> — <span class="ko">누르면 상하 바람이 시작됩니다. 원하는 위치에 고정하려면 한 번 더 누르세요.</span><span class="en">Press to start the vertical swing; press again to fix the airflow in place.</span></li>
-              <li><strong><span class="ko">AI 바람</span><span class="en">AI Airflow</span></strong> — <span class="ko">주변 환경을 분석해 가장 효율적으로 작동합니다.</span><span class="en">Analyses the room and runs in the most efficient mode automatically.</span></li>
-              <li><strong><span class="ko">좌우바람</span><span class="en">Horizontal Airflow</span></strong> — <span class="ko">누르면 좌우 바람이 시작됩니다. 고정하려면 한 번 더 누르세요.</span><span class="en">Press to start the horizontal swing; press again to fix it in place.</span></li>
-              <li><strong><span class="ko">온도</span><span class="en">Temperature</span></strong> — <span class="ko">희망 온도를 조절합니다.</span><span class="en">Adjusts the target temperature.</span></li>
-              <li><strong><span class="ko">바람세기</span><span class="en">Fan Speed</span></strong> — <span class="ko">자동풍 · 미약풍 · 약풍 · 중풍 · 강풍으로 조절합니다.</span><span class="en">Auto, Faint, Low, Medium or High.</span></li>
-              <li><strong><span class="ko">절전</span><span class="en">Energy Saving</span></strong> — <span class="ko">쾌적절전 기능을 설정합니다.</span><span class="en">Sets the Energy Saving function to reduce power consumption.</span></li>
-              <li><strong><span class="ko">파워 / 소프트</span><span class="en">Power / Soft</span></strong> — <span class="ko">파워바람, 아이스쿨파워, 소프트바람을 설정합니다.</span><span class="en">Power Air, Ice Cool Power and Soft Air.</span></li>
-              <li><strong><span class="ko">바람선택</span><span class="en">Airflow Selection</span></strong> — <span class="ko">에어가이드 → 고천장 → 자동온도 → 스터디 → 매너 → 롱파워 → 숲속 → 해제 순으로 전환됩니다.</span><span class="en">Cycles through Air Guide → High Ceiling → Auto Temp → Study → Manner → Long Power → Forest → Off.</span></li>
-              <li><strong><span class="ko">취침</span><span class="en">Sleep</span></strong> — <span class="ko">취침예약(자동 종료) 기능을 설정합니다.</span><span class="en">Sets the sleep timer for automatic shut-off.</span></li>
+              <li><strong><span class="ko">전원</span><span class="en">Power</span><span class="zh">电源</span><span class="ja">電源</span></strong> — <span class="ko">에어컨 전원을 켜고 끕니다.</span><span class="en">Turns the air conditioner on or off.</span><span class="zh">打开或关闭空调。</span><span class="ja">エアコンの電源をオン/オフします。</span></li>
+              <li><strong><span class="ko">운전선택</span><span class="en">Mode Selection</span><span class="zh">运转选择（운전선택）</span><span class="ja">運転選択（운전선택）</span></strong> — <span class="ko">냉방이나 난방 같은 운전 모드를 선택할 수 있습니다. 3대 모두 같은 모드로 맞춰 주세요.</span><span class="en">Selects operation modes such as Cooling or Heating. Keep all three units on the same mode.</span><span class="zh">可选择制冷、制热等运行模式。请将3台空调设为同一模式。</span><span class="ja">冷房・暖房などの運転モードを選択します。3台とも同じモードに合わせてください。</span></li>
+              <li><strong><span class="ko">상하바람</span><span class="en">Vertical Airflow</span><span class="zh">上下摆风</span><span class="ja">上下風向</span></strong> — <span class="ko">누르면 상하 바람이 시작됩니다. 원하는 위치에 고정하려면 한 번 더 누르세요.</span><span class="en">Press to start the vertical swing; press again to fix the airflow in place.</span><span class="zh">按下开始上下摆风；再按一次可将风向固定在当前位置。</span><span class="ja">押すと上下スイングが始まります。お好みの位置で固定するには、もう一度押してください。</span></li>
+              <li><strong><span class="ko">AI 바람</span><span class="en">AI Airflow</span><span class="zh">AI风</span><span class="ja">AI風</span></strong> — <span class="ko">주변 환경을 분석해 가장 효율적으로 작동합니다.</span><span class="en">Analyses the room and runs in the most efficient mode automatically.</span><span class="zh">分析室内环境，自动以最高效的方式运行。</span><span class="ja">室内環境を分析し、最も効率的な運転を自動で行います。</span></li>
+              <li><strong><span class="ko">좌우바람</span><span class="en">Horizontal Airflow</span><span class="zh">左右摆风</span><span class="ja">左右風向</span></strong> — <span class="ko">누르면 좌우 바람이 시작됩니다. 고정하려면 한 번 더 누르세요.</span><span class="en">Press to start the horizontal swing; press again to fix it in place.</span><span class="zh">按下开始左右摆风；再按一次即可固定。</span><span class="ja">押すと左右スイングが始まります。固定するにはもう一度押してください。</span></li>
+              <li><strong><span class="ko">온도</span><span class="en">Temperature</span><span class="zh">温度</span><span class="ja">温度</span></strong> — <span class="ko">희망 온도를 조절합니다.</span><span class="en">Adjusts the target temperature.</span><span class="zh">调节设定温度。</span><span class="ja">設定温度を調節します。</span></li>
+              <li><strong><span class="ko">바람세기</span><span class="en">Fan Speed</span><span class="zh">风速</span><span class="ja">風量</span></strong> — <span class="ko">자동풍 · 미약풍 · 약풍 · 중풍 · 강풍으로 조절합니다.</span><span class="en">Auto, Faint, Low, Medium or High.</span><span class="zh">自动、微风、弱风、中风、强风。</span><span class="ja">自動・微風・弱風・中風・強風から選べます。</span></li>
+              <li><strong><span class="ko">절전</span><span class="en">Energy Saving</span><span class="zh">节能</span><span class="ja">節電</span></strong> — <span class="ko">쾌적절전 기능을 설정합니다.</span><span class="en">Sets the Energy Saving function to reduce power consumption.</span><span class="zh">开启节能功能，降低耗电量。</span><span class="ja">節電機能を設定し、消費電力を抑えます。</span></li>
+              <li><strong><span class="ko">파워 / 소프트</span><span class="en">Power / Soft</span><span class="zh">强力 / 柔风</span><span class="ja">パワー / ソフト</span></strong> — <span class="ko">파워바람, 아이스쿨파워, 소프트바람을 설정합니다.</span><span class="en">Power Air, Ice Cool Power and Soft Air.</span><span class="zh">可设置强力风、冰爽强力和柔风。</span><span class="ja">パワー風・アイスクールパワー・ソフト風を設定します。</span></li>
+              <li><strong><span class="ko">바람선택</span><span class="en">Airflow Selection</span><span class="zh">风模式选择</span><span class="ja">風選択</span></strong> — <span class="ko">에어가이드 → 고천장 → 자동온도 → 스터디 → 매너 → 롱파워 → 숲속 → 해제 순으로 전환됩니다.</span><span class="en">Cycles through Air Guide → High Ceiling → Auto Temp → Study → Manner → Long Power → Forest → Off.</span><span class="zh">依次切换：导风 → 高天花板 → 自动温度 → 学习 → 礼仪 → 长效强力 → 森林 → 关闭。</span><span class="ja">エアガイド → 高天井 → 自動温度 → スタディ → マナー → ロングパワー → 森林 → 解除 の順に切り替わります。</span></li>
+              <li><strong><span class="ko">취침</span><span class="en">Sleep</span><span class="zh">睡眠</span><span class="ja">おやすみ</span></strong> — <span class="ko">취침예약(자동 종료) 기능을 설정합니다.</span><span class="en">Sets the sleep timer for automatic shut-off.</span><span class="zh">设置睡眠定时，到时自动关机。</span><span class="ja">おやすみタイマー（自動停止）を設定します。</span></li>
             </ol>
           </div>
         </details>
 
         <details class="sub" id="ceiling-fan">
-          <summary>🌀 <span class="ko">실링팬 (2층 ARA 전용)</span><span class="en">Ceiling Fan (2F ARA only)</span></summary>
+          <summary>🌀 <span class="ko">실링팬 (2층 ARA 전용)</span><span class="en">Ceiling Fan (2F ARA only)</span><span class="zh">吊扇（仅限2楼 Ara）</span><span class="ja">シーリングファン（2階 アラのみ）</span></summary>
           <div class="sub-body">
             <ol>
-              <li><strong><span class="ko">전원</span><span class="en">Power</span></strong> — <span class="ko">실링팬을 켜고 끕니다.</span><span class="en">Turns the ceiling fan on and off.</span></li>
-              <li><strong><span class="ko">조명 On / Off</span><span class="en">Lighting On / Off</span></strong> — <span class="ko">조명을 켜고 끕니다.</span><span class="en">Turns the light on and off.</span></li>
-              <li><strong><span class="ko">정회전 / 역회전</span><span class="en">Forward / Reverse Rotation</span></strong> —
+              <li><strong><span class="ko">전원</span><span class="en">Power</span><span class="zh">电源</span><span class="ja">電源</span></strong> — <span class="ko">실링팬을 켜고 끕니다.</span><span class="en">Turns the ceiling fan on and off.</span><span class="zh">开关吊扇。</span><span class="ja">シーリングファンをオン／オフします。</span></li>
+              <li><strong><span class="ko">조명 On / Off</span><span class="en">Lighting On / Off</span><span class="zh">照明 开 / 关</span><span class="ja">照明 オン / オフ</span></strong> — <span class="ko">조명을 켜고 끕니다.</span><span class="en">Turns the light on and off.</span><span class="zh">开关灯。</span><span class="ja">照明をオン／オフします。</span></li>
+              <li><strong><span class="ko">정회전 / 역회전</span><span class="en">Forward / Reverse Rotation</span><span class="zh">正转 / 反转</span><span class="ja">正回転 / 逆回転</span></strong> —
                 <span class="ko">바람 방향을 바꿉니다. <em>정회전</em>은 아래로 부는 하향풍(여름 냉방용), <em>역회전</em>은 위로 부는 상향풍(겨울 공기 순환용)입니다.</span>
-                <span class="en">Changes the airflow direction. <em>Forward</em> blows downward (summer cooling); <em>reverse</em> blows upward (winter air circulation).</span></li>
-              <li><strong><span class="ko">속도</span><span class="en">Speed</span></strong> — <span class="ko">1~6단계까지 조절할 수 있습니다.</span><span class="en">Adjustable from level 1 to 6.</span></li>
-              <li><strong><span class="ko">날개 회전 끄기</span><span class="en">Turn Off Blade Rotation</span></strong> — <span class="ko">날개 회전을 멈춥니다.</span><span class="en">Stops the blades.</span></li>
-              <li><strong><span class="ko">자연풍</span><span class="en">Natural Wind</span></strong> — <span class="ko">속도가 변하면서 자연스러운 바람을 만듭니다.</span><span class="en">Varies the speed to create a natural breeze.</span></li>
-              <li><strong><span class="ko">타이머</span><span class="en">Timer</span></strong> — <span class="ko">1, 2, 4시간 타이머를 설정할 수 있습니다.</span><span class="en">Set a timer for 1, 2 or 4 hours.</span></li>
+                <span class="en">Changes the airflow direction. <em>Forward</em> blows downward (summer cooling); <em>reverse</em> blows upward (winter air circulation).</span>
+                <span class="zh">切换风向。<em>正转</em>向下吹风（夏季制冷用），<em>反转</em>向上吹风（冬季空气循环用）。</span>
+                <span class="ja">風向きを切り替えます。<em>正回転</em>は下向きの風（夏の冷房用）、<em>逆回転</em>は上向きの風（冬の空気循環用）です。</span></li>
+              <li><strong><span class="ko">속도</span><span class="en">Speed</span><span class="zh">速度</span><span class="ja">風速</span></strong> — <span class="ko">1~6단계까지 조절할 수 있습니다.</span><span class="en">Adjustable from level 1 to 6.</span><span class="zh">可在1~6档之间调节。</span><span class="ja">1〜6段階で調節できます。</span></li>
+              <li><strong><span class="ko">날개 회전 끄기</span><span class="en">Turn Off Blade Rotation</span><span class="zh">停止扇叶旋转</span><span class="ja">羽根の回転オフ</span></strong> — <span class="ko">날개 회전을 멈춥니다.</span><span class="en">Stops the blades.</span><span class="zh">停止扇叶转动。</span><span class="ja">羽根の回転を止めます。</span></li>
+              <li><strong><span class="ko">자연풍</span><span class="en">Natural Wind</span><span class="zh">自然风</span><span class="ja">自然風</span></strong> — <span class="ko">속도가 변하면서 자연스러운 바람을 만듭니다.</span><span class="en">Varies the speed to create a natural breeze.</span><span class="zh">风速自动变化，营造自然的微风。</span><span class="ja">風速を変化させ、自然なそよ風をつくります。</span></li>
+              <li><strong><span class="ko">타이머</span><span class="en">Timer</span><span class="zh">定时</span><span class="ja">タイマー</span></strong> — <span class="ko">1, 2, 4시간 타이머를 설정할 수 있습니다.</span><span class="en">Set a timer for 1, 2 or 4 hours.</span><span class="zh">可设置1、2、4小时定时。</span><span class="ja">1・2・4時間のタイマーを設定できます。</span></li>
             </ol>
           </div>
         </details>
 
         <details class="sub" id="tv">
-          <summary>📺 <span class="ko">TV · 유튜브 · 넷플릭스</span><span class="en">TV · YouTube · Netflix</span></summary>
+          <summary>📺 <span class="ko">TV · 유튜브 · 넷플릭스</span><span class="en">TV · YouTube · Netflix</span><span class="zh">电视 · YouTube · Netflix</span><span class="ja">テレビ · YouTube · Netflix</span></summary>
           <div class="sub-body">
             <ol>
-              <li><strong><span class="ko">전원</span><span class="en">Power</span></strong> — <span class="ko">TV를 켜거나 대기모드로 전환합니다.</span><span class="en">Turns the TV on or switches it to standby.</span></li>
-              <li><strong><span class="ko">홈 화면</span><span class="en">Home Screen</span></strong> — <span class="ko">스마트 TV 홈 화면에서 여러 앱을 탐색합니다.</span><span class="en">Browse apps on the smart TV home screen.</span></li>
-              <li><strong><span class="ko">뒤로가기 / 종료</span><span class="en">Back / Exit</span></strong> — <span class="ko">이전 메뉴로 돌아가거나 앱을 종료합니다.</span><span class="en">Go back to the previous menu or exit the app.</span></li>
-              <li><strong><span class="ko">볼륨 조절</span><span class="en">Volume</span></strong> — <span class="ko">볼륨(+/−) 버튼으로 음량을 조절합니다.</span><span class="en">Use the (+/−) buttons to adjust the volume.</span></li>
-              <li><strong><span class="ko">유튜브 바로 실행</span><span class="en">YouTube Direct Access</span></strong> — <span class="ko">전용 YouTube 버튼을 누르면 즉시 실행됩니다.</span><span class="en">Press the dedicated YouTube button to launch it instantly.</span></li>
-              <li><strong><span class="ko">넷플릭스 바로 실행</span><span class="en">Netflix Direct Access</span></strong> — <span class="ko">전용 NETFLIX 버튼을 누르면 즉시 실행됩니다.</span><span class="en">Press the dedicated NETFLIX button to launch it instantly.</span></li>
+              <li><strong><span class="ko">전원</span><span class="en">Power</span><span class="zh">电源</span><span class="ja">電源</span></strong> — <span class="ko">TV를 켜거나 대기모드로 전환합니다.</span><span class="en">Turns the TV on or switches it to standby.</span><span class="zh">打开电视或切换到待机模式。</span><span class="ja">テレビの電源を入れる、またはスタンバイ状態にします。</span></li>
+              <li><strong><span class="ko">홈 화면</span><span class="en">Home Screen</span><span class="zh">主页</span><span class="ja">ホーム画面</span></strong> — <span class="ko">스마트 TV 홈 화면에서 여러 앱을 탐색합니다.</span><span class="en">Browse apps on the smart TV home screen.</span><span class="zh">在智能电视主页浏览各类应用。</span><span class="ja">スマートテレビのホーム画面でアプリを選べます。</span></li>
+              <li><strong><span class="ko">뒤로가기 / 종료</span><span class="en">Back / Exit</span><span class="zh">返回 / 退出</span><span class="ja">戻る / 終了</span></strong> — <span class="ko">이전 메뉴로 돌아가거나 앱을 종료합니다.</span><span class="en">Go back to the previous menu or exit the app.</span><span class="zh">返回上一级菜单或退出应用。</span><span class="ja">前のメニューに戻る、またはアプリを終了します。</span></li>
+              <li><strong><span class="ko">볼륨 조절</span><span class="en">Volume</span><span class="zh">音量</span><span class="ja">音量</span></strong> — <span class="ko">볼륨(+/−) 버튼으로 음량을 조절합니다.</span><span class="en">Use the (+/−) buttons to adjust the volume.</span><span class="zh">使用 (+/−) 按钮调节音量。</span><span class="ja">(+/−) ボタンで音量を調節します。</span></li>
+              <li><strong><span class="ko">유튜브 바로 실행</span><span class="en">YouTube Direct Access</span><span class="zh">一键打开 YouTube</span><span class="ja">YouTube ダイレクト起動</span></strong> — <span class="ko">전용 YouTube 버튼을 누르면 즉시 실행됩니다.</span><span class="en">Press the dedicated YouTube button to launch it instantly.</span><span class="zh">按下专用 YouTube 按钮即可立即打开。</span><span class="ja">専用の YouTube ボタンを押すとすぐに起動します。</span></li>
+              <li><strong><span class="ko">넷플릭스 바로 실행</span><span class="en">Netflix Direct Access</span><span class="zh">一键打开 Netflix</span><span class="ja">Netflix ダイレクト起動</span></strong> — <span class="ko">전용 NETFLIX 버튼을 누르면 즉시 실행됩니다.</span><span class="en">Press the dedicated NETFLIX button to launch it instantly.</span><span class="zh">按下专用 NETFLIX 按钮即可立即打开。</span><span class="ja">専用の NETFLIX ボタンを押すとすぐに起動します。</span></li>
             </ol>
           </div>
         </details>
 
         <details class="sub" id="washer">
-          <summary>🧺 <span class="ko">세탁기</span><span class="en">Washing Machine</span></summary>
+          <summary>🧺 <span class="ko">세탁기</span><span class="en">Washing Machine</span><span class="zh">洗衣机</span><span class="ja">洗濯機</span></summary>
           <div class="sub-body">
-            <h4><span class="ko">주요 버튼</span><span class="en">Main buttons</span></h4>
+            <h4><span class="ko">주요 버튼</span><span class="en">Main buttons</span><span class="zh">主要按钮</span><span class="ja">主なボタン</span></h4>
             <div class="diagram">
               <div class="diagram-scroll"><img loading="lazy" src="img/appl-washer-panel.png" alt="Washing machine control panel diagram" width="1300" height="392"></div>
-              <p class="diagram-cap"><span class="ko">옆으로 밀어서 조작부 전체를 확인하세요</span><span class="en">Swipe sideways to see the whole control panel</span></p>
+              <p class="diagram-cap"><span class="ko">옆으로 밀어서 조작부 전체를 확인하세요</span><span class="en">Swipe sideways to see the whole control panel</span><span class="zh">左右滑动可查看完整控制面板</span><span class="ja">横にスワイプすると操作パネル全体を確認できます</span></p>
             </div>
             <ul>
-              <li><strong>01</strong> <span class="ko">전원 — 세탁기를 켜고 끕니다.</span><span class="en">Power — turns the machine on or off.</span></li>
-              <li><strong>02</strong> <span class="ko">세탁기 — 세탁기 기능을 선택합니다.</span><span class="en">Washer — selects the washing machine functions.</span></li>
-              <li><strong>03</strong> <span class="ko">탐색 다이얼 — 좌우로 돌려 코스(표준, 쾌속 등)를 선택합니다.</span><span class="en">Navigation dial — turn to select a cycle (Normal, Quick, etc.).</span></li>
-              <li><strong>04</strong> <span class="ko">동작/일시정지 — 코스 선택 후 <em>길게 눌러</em> 세탁을 시작합니다.</span><span class="en">Start/Pause — <em>long-press</em> to start after selecting a cycle.</span></li>
+              <li><strong>01</strong> <span class="ko">전원 — 세탁기를 켜고 끕니다.</span><span class="en">Power — turns the machine on or off.</span><span class="zh">电源 — 开关洗衣机。</span><span class="ja">電源 — 洗濯機のオン／オフ。</span></li>
+              <li><strong>02</strong> <span class="ko">세탁기 — 세탁기 기능을 선택합니다.</span><span class="en">Washer — selects the washing machine functions.</span><span class="zh">洗衣 — 选择洗衣机功能。</span><span class="ja">洗濯 — 洗濯機の機能を選択します。</span></li>
+              <li><strong>03</strong> <span class="ko">탐색 다이얼 — 좌우로 돌려 코스(표준, 쾌속 등)를 선택합니다.</span><span class="en">Navigation dial — turn to select a cycle (Normal, Quick, etc.).</span><span class="zh">导航旋钮 — 旋转选择程序（标准、快洗等）。</span><span class="ja">ナビダイヤル — 回してコース（標準、スピードなど）を選択します。</span></li>
+              <li><strong>04</strong> <span class="ko">동작/일시정지 — 코스 선택 후 <em>길게 눌러</em> 세탁을 시작합니다.</span><span class="en">Start/Pause — <em>long-press</em> to start after selecting a cycle.</span><span class="zh">启动/暂停 — 选好程序后<em>长按</em>开始洗涤。</span><span class="ja">スタート/一時停止 — コースを選んだ後、<em>長押し</em>で洗濯を開始します。</span></li>
             </ul>
-            <h4><span class="ko">세제 및 유연제</span><span class="en">Detergent &amp; softener</span></h4>
+            <h4><span class="ko">세제 및 유연제</span><span class="en">Detergent &amp; softener</span><span class="zh">洗涤剂和柔顺剂</span><span class="ja">洗剤と柔軟剤</span></h4>
             <figure>
               <img loading="lazy" src="img/appl-washer-drawer.png" alt="Detergent drawer: detergent on the left, fabric softener on the right" width="850" height="600">
             </figure>
             <p>
               <span class="ko">세탁기 왼쪽 상단의 세제함을 당겨서 넣어 주세요. <strong>세제는 왼쪽, 섬유유연제는 오른쪽</strong>입니다. 둘 다 최대선(MAX)을 넘기지 마세요.</span>
               <span class="en">Pull out the drawer at the top left. <strong>Detergent goes on the left, fabric softener on the right.</strong> Never exceed the MAX line.</span>
+              <span class="zh">拉出左上方的投放盒。<strong>洗涤剂放左边，柔顺剂放右边。</strong>请勿超过 MAX 线。</span>
+              <span class="ja">左上の投入ケースを引き出してください。<strong>洗剤は左、柔軟剤は右です。</strong>どちらも MAX ラインを超えないでください。</span>
             </p>
-            <h4><span class="ko">세탁 순서</span><span class="en">Quick steps</span></h4>
-            <p><span class="ko">전원 켜기 → 코스 선택 → 세제 투입 → 시작 버튼 길게 누르기</span><span class="en">Power on → select cycle → add detergent → long-press Start</span></p>
+            <h4><span class="ko">세탁 순서</span><span class="en">Quick steps</span><span class="zh">使用步骤</span><span class="ja">かんたん手順</span></h4>
+            <p><span class="ko">전원 켜기 → 코스 선택 → 세제 투입 → 시작 버튼 길게 누르기</span><span class="en">Power on → select cycle → add detergent → long-press Start</span><span class="zh">开机 → 选择程序 → 放入洗涤剂 → 长按启动</span><span class="ja">電源オン → コース選択 → 洗剤を入れる → スタートを長押し</span></p>
             <div class="warn">
               <span class="ko"><strong>주의</strong><br>
                 · 세탁 전 주머니 속 동전, 열쇠 등 이물질을 반드시 제거하세요.<br>
@@ -966,35 +1065,47 @@
                 · Do not wash waterproof items (skiwear, rain covers), carpets, or electric blankets.<br>
                 · Push laundry fully inside so it is not caught in the door seal.<br>
                 · Leave the door ajar after washing to air-dry the drum and prevent odours.</span>
+              <span class="zh"><strong>注意事项</strong><br>
+                · 洗衣前请检查口袋，取出硬币、钥匙、发夹等物品。<br>
+                · 请勿洗涤防水衣物（滑雪服、防雨罩）、地毯或电热毯。<br>
+                · 请将衣物完全放入桶内，以免夹在门封胶圈上。<br>
+                · 洗完后请将门微微打开，让滚筒自然晾干，防止异味。</span>
+              <span class="ja"><strong>ご注意</strong><br>
+                · 洗濯前にポケットの小銭・鍵・ヘアピンなどを必ず取り出してください。<br>
+                · 防水素材（スキーウェア、レインカバー）、カーペット、電気毛布は洗濯できません。<br>
+                · 洗濯物がドアのゴムパッキンに挟まらないよう、奥までしっかり入れてください。<br>
+                · 洗濯後はドアを少し開けてドラム内を乾かし、臭いを防いでください。</span>
             </div>
           </div>
         </details>
 
         <details class="sub" id="dryer">
-          <summary>🌬️ <span class="ko">건조기</span><span class="en">Dryer</span></summary>
+          <summary>🌬️ <span class="ko">건조기</span><span class="en">Dryer</span><span class="zh">烘干机</span><span class="ja">乾燥機</span></summary>
           <div class="sub-body">
-            <h4><span class="ko">주요 버튼</span><span class="en">Main buttons</span></h4>
+            <h4><span class="ko">주요 버튼</span><span class="en">Main buttons</span><span class="zh">主要按钮</span><span class="ja">主なボタン</span></h4>
             <div class="diagram">
               <div class="diagram-scroll"><img loading="lazy" src="img/appl-dryer-panel.png" alt="Dryer control panel diagram" width="1300" height="399"></div>
-              <p class="diagram-cap"><span class="ko">옆으로 밀어서 조작부 전체를 확인하세요</span><span class="en">Swipe sideways to see the whole control panel</span></p>
+              <p class="diagram-cap"><span class="ko">옆으로 밀어서 조작부 전체를 확인하세요</span><span class="en">Swipe sideways to see the whole control panel</span><span class="zh">左右滑动可查看完整控制面板</span><span class="ja">横にスワイプすると操作パネル全体を確認できます</span></p>
             </div>
             <ul>
-              <li><strong>01</strong> <span class="ko">전원 — 건조기를 켜고 끕니다.</span><span class="en">Power — turns the dryer on or off.</span></li>
-              <li><strong>02</strong> <span class="ko">건조기 — 건조기 기능을 선택합니다.</span><span class="en">Dryer — selects the dryer functions.</span></li>
-              <li><strong>03</strong> <span class="ko">탐색 다이얼 — 좌우로 돌려 코스(표준건조, AI맞춤 등)를 선택합니다.</span><span class="en">Navigation dial — turn to select a cycle (Normal, AI Optimal, etc.).</span></li>
-              <li><strong>04</strong> <span class="ko">동작/일시정지 — 코스 선택 후 <em>길게 눌러</em> 건조를 시작합니다.</span><span class="en">Start/Pause — <em>long-press</em> to start after selecting a cycle.</span></li>
+              <li><strong>01</strong> <span class="ko">전원 — 건조기를 켜고 끕니다.</span><span class="en">Power — turns the dryer on or off.</span><span class="zh">电源 — 开关烘干机。</span><span class="ja">電源 — 乾燥機のオン／オフ。</span></li>
+              <li><strong>02</strong> <span class="ko">건조기 — 건조기 기능을 선택합니다.</span><span class="en">Dryer — selects the dryer functions.</span><span class="zh">烘干 — 选择烘干机功能。</span><span class="ja">乾燥 — 乾燥機の機能を選択します。</span></li>
+              <li><strong>03</strong> <span class="ko">탐색 다이얼 — 좌우로 돌려 코스(표준건조, AI맞춤 등)를 선택합니다.</span><span class="en">Navigation dial — turn to select a cycle (Normal, AI Optimal, etc.).</span><span class="zh">导航旋钮 — 旋转选择程序（标准、AI 智能等）。</span><span class="ja">ナビダイヤル — 回してコース（標準、AIおまかせなど）を選択します。</span></li>
+              <li><strong>04</strong> <span class="ko">동작/일시정지 — 코스 선택 후 <em>길게 눌러</em> 건조를 시작합니다.</span><span class="en">Start/Pause — <em>long-press</em> to start after selecting a cycle.</span><span class="zh">启动/暂停 — 选好程序后<em>长按</em>开始烘干。</span><span class="ja">スタート/一時停止 — コースを選んだ後、<em>長押し</em>で乾燥を開始します。</span></li>
             </ul>
-            <h4><span class="ko">간단 사용법</span><span class="en">Quick steps</span></h4>
-            <p><span class="ko">전원 켜기 → 건조기 버튼 선택 → 다이얼로 코스 선택 → 동작 버튼 길게 누르기</span><span class="en">Power on → press the Dryer button → select a cycle with the dial → long-press Start</span></p>
+            <h4><span class="ko">간단 사용법</span><span class="en">Quick steps</span><span class="zh">使用步骤</span><span class="ja">かんたん手順</span></h4>
+            <p><span class="ko">전원 켜기 → 건조기 버튼 선택 → 다이얼로 코스 선택 → 동작 버튼 길게 누르기</span><span class="en">Power on → press the Dryer button → select a cycle with the dial → long-press Start</span><span class="zh">开机 → 按烘干按钮 → 用旋钮选择程序 → 长按启动</span><span class="ja">電源オン → 乾燥ボタンを押す → ダイヤルでコース選択 → スタートを長押し</span></p>
             <div class="note">
               <span class="ko">대부분의 세탁물에는 <strong>표준건조</strong> 또는 <strong>AI맞춤건조</strong>를 권장합니다.</span>
               <span class="en"><strong>Normal Drying</strong> or <strong>AI Optimal Drying</strong> is recommended for most loads.</span>
+              <span class="zh">大多数衣物建议使用<strong>标准烘干</strong>或<strong>AI 智能烘干</strong>。</span>
+              <span class="ja">ほとんどの洗濯物には<strong>標準乾燥</strong>または<strong>AIおまかせ乾燥</strong>がおすすめです。</span>
             </div>
-            <h4><span class="ko">필터 청소 및 관리</span><span class="en">Filter care</span></h4>
+            <h4><span class="ko">필터 청소 및 관리</span><span class="en">Filter care</span><span class="zh">滤网清洁</span><span class="ja">フィルターのお手入れ</span></h4>
             <ul>
-              <li><span class="ko">사용 후에는 반드시 필터의 먼지를 제거해 주세요.</span><span class="en">Clean the lint filter after every use.</span></li>
-              <li><span class="ko">사용 후 문을 살짝 열어 두면 습기와 냄새를 예방할 수 있습니다.</span><span class="en">Leave the door slightly open afterwards to remove moisture and prevent odours.</span></li>
-              <li><span class="ko">주머니 속 동전·열쇠 등 이물질은 고장의 원인이 됩니다.</span><span class="en">Foreign objects such as coins or keys can damage the machine.</span></li>
+              <li><span class="ko">사용 후에는 반드시 필터의 먼지를 제거해 주세요.</span><span class="en">Clean the lint filter after every use.</span><span class="zh">每次使用后请清理滤网上的绒毛。</span><span class="ja">使用後は毎回フィルターのホコリを取り除いてください。</span></li>
+              <li><span class="ko">사용 후 문을 살짝 열어 두면 습기와 냄새를 예방할 수 있습니다.</span><span class="en">Leave the door slightly open afterwards to remove moisture and prevent odours.</span><span class="zh">使用后请将门微微打开，以排出湿气、防止异味。</span><span class="ja">使用後はドアを少し開けておくと、湿気や臭いを防げます。</span></li>
+              <li><span class="ko">주머니 속 동전·열쇠 등 이물질은 고장의 원인이 됩니다.</span><span class="en">Foreign objects such as coins or keys can damage the machine.</span><span class="zh">硬币、钥匙等异物可能损坏机器。</span><span class="ja">小銭や鍵などの異物は故障の原因になります。</span></li>
             </ul>
             <div class="warn">
               <span class="ko"><strong>건조 금지 품목 (화재 및 파손 주의)</strong><br>
@@ -1007,6 +1118,16 @@
                 · Electric blankets and carpets<br>
                 · Items soiled with oil or flammable substances<br>
                 · Heat-sensitive materials (plastic, urethane, latex)</span>
+              <span class="zh"><strong>禁止烘干（有起火及损坏风险）</strong><br>
+                · 防水衣物（滑雪服、雨衣、防水罩等）<br>
+                · 电热毯和地毯<br>
+                · 沾有油污或易燃物质的衣物<br>
+                · 不耐热材质（塑料、聚氨酯、乳胶）</span>
+              <span class="ja"><strong>乾燥禁止（火災・破損の恐れ）</strong><br>
+                · 防水素材の衣類（スキーウェア、レインコート、防水カバーなど）<br>
+                · 電気毛布・カーペット<br>
+                · 油や可燃物が付着した衣類<br>
+                · 熱に弱い素材（プラスチック、ウレタン、ラテックス）</span>
             </div>
           </div>
         </details>
@@ -1016,21 +1137,25 @@
 
     <!-- ============ WASTE ============ -->
     <details class="sec" id="waste">
-      <summary><span class="ico">🗑️</span><span class="ko">쓰레기 배출</span><span class="en">Waste Disposal</span></summary>
+      <summary><span class="ico">🗑️</span><span class="ko">쓰레기 배출</span><span class="en">Waste Disposal</span><span class="zh">垃圾处理</span><span class="ja">ゴミの出し方</span></summary>
       <div class="sec-body">
         <p>
           <span class="ko">쓰레기는 아래와 같이 분리해 주세요.</span>
           <span class="en">Please separate your trash into:</span>
+          <span class="zh">请将垃圾分为以下几类：</span>
+          <span class="ja">ゴミは次のように分別してください。</span>
         </p>
         <ul>
-          <li><span class="ko"><strong>일반 쓰레기</strong></span><span class="en"><strong>General waste</strong></span></li>
-          <li><span class="ko"><strong>재활용</strong> — 플라스틱, 캔, 종이, 비닐 등</span><span class="en"><strong>Recycling</strong> — plastic, cans, paper, vinyl, etc.</span></li>
+          <li><span class="ko"><strong>일반 쓰레기</strong></span><span class="en"><strong>General waste</strong></span><span class="zh"><strong>一般垃圾</strong></span><span class="ja"><strong>一般ゴミ</strong></span></li>
+          <li><span class="ko"><strong>재활용</strong> — 플라스틱, 캔, 종이, 비닐 등</span><span class="en"><strong>Recycling</strong> — plastic, cans, paper, vinyl, etc.</span><span class="zh"><strong>可回收物</strong> — 塑料、易拉罐、纸张、塑料袋等</span><span class="ja"><strong>リサイクル</strong> — プラスチック、缶、紙、ビニールなど</span></li>
         </ul>
         <figure>
           <img loading="lazy" src="img/waste-bags.jpg" alt="General trash and recycling in separate transparent bags" width="916" height="1000">
           <figcaption>
             <span class="ko">종류별로 투명 비닐봉투를 따로 사용해 주세요.</span>
             <span class="en">Please use a separate transparent plastic bag for each type.</span>
+            <span class="zh">每类请分别使用透明塑料袋。</span>
+            <span class="ja">種類ごとに別々の透明なビニール袋を使ってください。</span>
           </figcaption>
         </figure>
         <figure>
@@ -1038,37 +1163,43 @@
           <figcaption>
             <span class="ko">음식물 쓰레기는 &lsquo;Food Waste&rsquo; 라벨이 붙은 통에 넣어 주세요.</span>
             <span class="en">Food waste goes in the container labelled &lsquo;Food Waste&rsquo;.</span>
+            <span class="zh">厨余垃圾请放入贴有&lsquo;Food Waste&rsquo;标签的桶中。</span>
+            <span class="ja">生ゴミは&lsquo;Food Waste&rsquo;のラベルが貼られた容器に入れてください。</span>
           </figcaption>
         </figure>
         <div class="note">
           <span class="ko"><strong>분리한 봉투는 숙소 안에 그대로 두시면 됩니다.</strong><br>체크아웃 후 청소 스태프가 수거합니다. 머무시는 동안 쓰레기를 배출하고 싶으시면 Airbnb 또는 Booking.com 메신저로 연락해 주세요.</span>
           <span class="en"><strong>Just leave the bags inside the accommodation.</strong><br>Our cleaning staff will collect them after check-out. If you would like to dispose of trash during your stay, please contact us through the Airbnb or Booking.com messenger.</span>
+          <span class="zh"><strong>分好类的垃圾袋直接留在房内即可。</strong><br>退房后由清洁人员统一收走。如果入住期间想要丢垃圾，请通过 Airbnb 或 Booking.com 消息联系我们。</span>
+          <span class="ja"><strong>分別した袋は室内に置いたままで大丈夫です。</strong><br>チェックアウト後に清掃スタッフが回収します。滞在中にゴミを出したい場合は、Airbnb または Booking.com のメッセージでご連絡ください。</span>
         </div>
       </div>
     </details>
 
     <!-- ============ RULES ============ -->
     <details class="sec" id="rules">
-      <summary><span class="ico">📋</span><span class="ko">이용 규칙</span><span class="en">House Rules</span></summary>
+      <summary><span class="ico">📋</span><span class="ko">이용 규칙</span><span class="en">House Rules</span><span class="zh">住宿规则</span><span class="ja">ハウスルール</span></summary>
       <div class="sec-body">
         <ul>
-          <li><span class="ko">인근 주민에게 피해가 갈 수 있으니 <strong>특히 야간에는 소음을 자제</strong>해 주세요.</span><span class="en">Please keep noise to a minimum, <strong>especially at night</strong>, as nearby residents may be affected.</span></li>
-          <li><span class="ko">다음 게스트를 위해 <strong>냄새가 강한 음식의 조리는 삼가</strong> 주세요.</span><span class="en">Please refrain from cooking strong-smelling foods to ensure a pleasant stay for the next guest.</span></li>
-          <li><span class="ko"><strong>실내 흡연은 엄격히 금지</strong>됩니다.</span><span class="en"><strong>Smoking is strictly prohibited indoors.</strong></span></li>
-          <li><span class="ko">쓰레기는 안내에 따라 분리 배출해 주세요.</span><span class="en">Please dispose of trash according to the provided instructions.</span></li>
-          <li><span class="ko">다음 게스트를 위해 준비된 비품은 사용하실 수 없습니다. 무단 사용 시 추가 요금이 부과될 수 있습니다.</span><span class="en">Items prepared for the next guest are not for use during your stay. Unauthorised use may result in additional charges.</span></li>
-          <li><span class="ko">벽지, 가구, 침구, 러그가 파손되거나 영구적으로 오염된 경우, 또는 음식물이나 이물질로 변기가 막힌 경우 추가 요금이 부과될 수 있습니다.</span><span class="en">If wallpaper, furniture, bedding or rugs are damaged or permanently stained, or if the toilet becomes clogged due to food or foreign objects, additional charges may apply.</span></li>
+          <li><span class="ko">인근 주민에게 피해가 갈 수 있으니 <strong>특히 야간에는 소음을 자제</strong>해 주세요.</span><span class="en">Please keep noise to a minimum, <strong>especially at night</strong>, as nearby residents may be affected.</span><span class="zh">为避免打扰附近居民，请尽量保持安静，<strong>夜间尤其如此</strong>。</span><span class="ja">近隣にお住まいの方のご迷惑にならないよう、<strong>特に夜間は</strong>音量にご配慮ください。</span></li>
+          <li><span class="ko">다음 게스트를 위해 <strong>냄새가 강한 음식의 조리는 삼가</strong> 주세요.</span><span class="en">Please refrain from cooking strong-smelling foods to ensure a pleasant stay for the next guest.</span><span class="zh">为了让下一位客人住得舒适，请避免烹饪气味浓烈的食物。</span><span class="ja">次のゲストが快適に過ごせるよう、においの強い料理はお控えください。</span></li>
+          <li><span class="ko"><strong>실내 흡연은 엄격히 금지</strong>됩니다.</span><span class="en"><strong>Smoking is strictly prohibited indoors.</strong></span><span class="zh"><strong>室内严禁吸烟。</strong></span><span class="ja"><strong>室内は全面禁煙です。</strong></span></li>
+          <li><span class="ko">쓰레기는 안내에 따라 분리 배출해 주세요.</span><span class="en">Please dispose of trash according to the provided instructions.</span><span class="zh">请按照指引分类丢弃垃圾。</span><span class="ja">ゴミは案内に従って分別して捨ててください。</span></li>
+          <li><span class="ko">다음 게스트를 위해 준비된 비품은 사용하실 수 없습니다. 무단 사용 시 추가 요금이 부과될 수 있습니다.</span><span class="en">Items prepared for the next guest are not for use during your stay. Unauthorised use may result in additional charges.</span><span class="zh">为下一位客人准备的备品请勿使用，擅自使用可能会产生额外费用。</span><span class="ja">次のゲストのためにご用意している備品はご利用いただけません。無断でご使用の場合、追加料金が発生することがあります。</span></li>
+          <li><span class="ko">벽지, 가구, 침구, 러그가 파손되거나 영구적으로 오염된 경우, 또는 음식물이나 이물질로 변기가 막힌 경우 추가 요금이 부과될 수 있습니다.</span><span class="en">If wallpaper, furniture, bedding or rugs are damaged or permanently stained, or if the toilet becomes clogged due to food or foreign objects, additional charges may apply.</span><span class="zh">如壁纸、家具、床上用品或地毯损坏或留下无法清除的污渍，或因食物、异物导致马桶堵塞，可能会收取额外费用。</span><span class="ja">壁紙・家具・寝具・ラグの破損や落ちない汚れがある場合、また食べ物や異物でトイレが詰まった場合は、追加料金が発生することがあります。</span></li>
         </ul>
         <div class="note">
           <span class="ko">모두가 기분 좋게 머물 수 있도록 공간을 깨끗하게 사용해 주셔서 감사합니다.</span>
           <span class="en">Thank you for helping us keep the space clean for everyone.</span>
+          <span class="zh">感谢您保持空间整洁，让每个人都住得舒心。</span>
+          <span class="ja">皆さまが気持ちよく過ごせるよう、きれいにご利用いただきありがとうございます。</span>
         </div>
       </div>
     </details>
 
     <!-- ============ NEARBY ============ -->
     <details class="sec" id="nearby">
-      <summary><span class="ico">🍽️</span><span class="ko">주변 정보</span><span class="en">Nearby</span></summary>
+      <summary><span class="ico">🍽️</span><span class="ko">주변 정보</span><span class="en">Nearby</span><span class="zh">周边信息</span><span class="ja">周辺情報</span></summary>
       <div class="sec-body">
       <a class="nbcard inset ko" href="../neighborhood/#ko">
         <span class="ico">🚶</span>
@@ -1080,62 +1211,72 @@
         <span class="txt"><b>Neighborhood Guide</b><small>Markets, old noodle houses and walks nearby</small></span>
         <span class="go">›</span>
       </a>
+      <a class="nbcard inset zh" href="../neighborhood/#zh">
+        <span class="ico">🚶</span>
+        <span class="txt"><b>街区指南</b><small>步行可达的市场、冷面老店和散步路线</small></span>
+        <span class="go">›</span>
+      </a>
+      <a class="nbcard inset ja" href="../neighborhood/#ja">
+        <span class="ico">🚶</span>
+        <span class="txt"><b>まち歩きガイド</b><small>歩いて行ける市場、老舗の冷麺店、散歩コース</small></span>
+        <span class="go">›</span>
+      </a>
 
         <details class="sub" id="restaurants">
-          <summary>🍚 <span class="ko">식당</span><span class="en">Restaurants</span></summary>
+          <summary>🍚 <span class="ko">식당</span><span class="en">Restaurants</span><span class="zh">餐厅</span><span class="ja">レストラン</span></summary>
           <div class="sub-body">
             <ul class="places">
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/cfDayo8G2X1iBWFu9"><span class="info"><span class="nm">Ojang Galbi <span class="ko">(오장갈비)</span></span><span class="meta"><span class="ko">한식 · 소·돼지갈비 구이</span><span class="en">Korean BBQ · beef &amp; pork ribs</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/L9dUG3ekfUAAGzdZ8"><span class="info"><span class="nm">김삼보 을지로점 <span class="en">(Kimsambo)</span></span><span class="meta"><span class="ko">한식 · 김치찌개 · 평일 08:00–18:00 / 주말 09:00–</span><span class="en">Korean · kimchi stew &amp; pork · Mon–Fri 08:00–18:00, Sat–Sun from 09:00</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/QSBK9iXTXzt6ZBGc9"><span class="info"><span class="nm">Hanamdong Euljiro</span><span class="meta"><span class="ko">한식 · 솥밥</span><span class="en">Korean · hot pot rice</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/GKyw2jPKYyxyyCQt5"><span class="info"><span class="nm">Nag-Wonjeong <span class="ko">(낙원정)</span></span><span class="meta"><span class="ko">한식 · 한우</span><span class="en">Korean beef restaurant</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/AwYvwxYaQG8RTgU5A"><span class="info"><span class="nm">Buchon Yukhoe <span class="ko">(부촌육회 본점)</span></span><span class="meta"><span class="ko">한식 · 육회</span><span class="en">Korean · yukhoe (beef tartare)</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/ubmsGU5HCsQN3JsG7"><span class="info"><span class="nm">게미식당 <span class="en">(Gemi Sikdang)</span></span><span class="meta"><span class="ko">게 요리 전문점</span><span class="en">Crab house</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/zc4cxNyVNeV1GyTw7"><span class="info"><span class="nm">육즙관리소 동대문점</span><span class="meta"><span class="ko">한식 · 고기구이</span><span class="en">Korean BBQ</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/YmgfszzM6JvX4KM86"><span class="info"><span class="nm">잘빠진 메밀 을지로 직영점</span><span class="meta"><span class="ko">메밀국수 · 메밀전 · 만두</span><span class="en">Buckwheat noodles, pancakes &amp; dumplings</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/oLxb7HdX53dSCcq39"><span class="info"><span class="nm">GEUNDONOK Euljiro</span><span class="meta"><span class="ko">돼지고기 구이</span><span class="en">Pork BBQ</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/umDJEGeoFXYrifgT8"><span class="info"><span class="nm">낙원의 소바 <span class="en">(Nagwon Soba)</span></span><span class="meta"><span class="ko">소바 · 돈까스</span><span class="en">Soba noodles &amp; pork cutlet</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/cfDayo8G2X1iBWFu9"><span class="info"><span class="nm">Ojang Galbi <span class="ko">(오장갈비)</span></span><span class="meta"><span class="ko">한식 · 소·돼지갈비 구이</span><span class="en">Korean BBQ · beef &amp; pork ribs</span><span class="zh">韩式烤肉 · 牛排骨与猪排骨</span><span class="ja">韓国焼肉 · 牛・豚カルビ</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/L9dUG3ekfUAAGzdZ8"><span class="info"><span class="nm">김삼보 을지로점 <span class="en">(Kimsambo)</span><span class="zh">(Kimsambo)</span><span class="ja">(Kimsambo)</span></span><span class="meta"><span class="ko">한식 · 김치찌개 · 평일 08:00–18:00 / 주말 09:00–</span><span class="en">Korean · kimchi stew &amp; pork · Mon–Fri 08:00–18:00, Sat–Sun from 09:00</span><span class="zh">韩餐 · 泡菜汤与猪肉 · 周一至周五 08:00–18:00，周末 09:00 起</span><span class="ja">韓国料理 · キムチチゲ · 平日 08:00–18:00、土日 09:00～</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/QSBK9iXTXzt6ZBGc9"><span class="info"><span class="nm">Hanamdong Euljiro</span><span class="meta"><span class="ko">한식 · 솥밥</span><span class="en">Korean · hot pot rice</span><span class="zh">韩餐 · 铁锅饭</span><span class="ja">韓国料理 · 釜飯</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/GKyw2jPKYyxyyCQt5"><span class="info"><span class="nm">Nag-Wonjeong <span class="ko">(낙원정)</span></span><span class="meta"><span class="ko">한식 · 한우</span><span class="en">Korean beef restaurant</span><span class="zh">韩餐 · 韩牛</span><span class="ja">韓国料理 · 韓牛</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/AwYvwxYaQG8RTgU5A"><span class="info"><span class="nm">Buchon Yukhoe <span class="ko">(부촌육회 본점)</span></span><span class="meta"><span class="ko">한식 · 육회</span><span class="en">Korean · yukhoe (beef tartare)</span><span class="zh">韩餐 · 生拌牛肉（Yukhoe）</span><span class="ja">韓国料理 · ユッケ</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/ubmsGU5HCsQN3JsG7"><span class="info"><span class="nm">게미식당 <span class="en">(Gemi Sikdang)</span><span class="zh">(Gemi Sikdang)</span><span class="ja">(Gemi Sikdang)</span></span><span class="meta"><span class="ko">게 요리 전문점</span><span class="en">Crab house</span><span class="zh">螃蟹料理专门店</span><span class="ja">カニ料理専門店</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/zc4cxNyVNeV1GyTw7"><span class="info"><span class="nm">육즙관리소 동대문점</span><span class="meta"><span class="ko">한식 · 고기구이</span><span class="en">Korean BBQ</span><span class="zh">韩式烤肉</span><span class="ja">韓国焼肉</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/YmgfszzM6JvX4KM86"><span class="info"><span class="nm">잘빠진 메밀 을지로 직영점</span><span class="meta"><span class="ko">메밀국수 · 메밀전 · 만두</span><span class="en">Buckwheat noodles, pancakes &amp; dumplings</span><span class="zh">荞麦面、荞麦煎饼与饺子</span><span class="ja">そば・そばチヂミ・餃子</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/oLxb7HdX53dSCcq39"><span class="info"><span class="nm">GEUNDONOK Euljiro</span><span class="meta"><span class="ko">돼지고기 구이</span><span class="en">Pork BBQ</span><span class="zh">烤猪肉</span><span class="ja">豚焼肉</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/umDJEGeoFXYrifgT8"><span class="info"><span class="nm">낙원의 소바 <span class="en">(Nagwon Soba)</span><span class="zh">(Nagwon Soba)</span><span class="ja">(Nagwon Soba)</span></span><span class="meta"><span class="ko">소바 · 돈까스</span><span class="en">Soba noodles &amp; pork cutlet</span><span class="zh">荞麦面与炸猪排</span><span class="ja">そば・とんかつ</span></span></span><span class="go">›</span></a></li>
             </ul>
           </div>
         </details>
 
         <details class="sub" id="cafes">
-          <summary>☕ <span class="ko">카페 · 베이커리</span><span class="en">Cafés &amp; Bakeries</span></summary>
+          <summary>☕ <span class="ko">카페 · 베이커리</span><span class="en">Cafés &amp; Bakeries</span><span class="zh">咖啡馆 · 面包店</span><span class="ja">カフェ・ベーカリー</span></summary>
           <div class="sub-body">
             <ul class="places">
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/8en26m3rzr9dpLuf8"><span class="info"><span class="nm">Asor Coffee ⭐</span><span class="meta"><span class="ko">아랑재 건물 1층 · 평일 10:00–17:00 / 토 11:00–18:00</span><span class="en">On the 1st floor of our building · Mon–Fri 10:00–17:00, Sat 11:00–18:00</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Paint%20Coffee%20%26%20Bar%20Euljiro"><span class="info"><span class="nm">Paint Coffee &amp; Bar Euljiro</span><span class="meta"><span class="ko">카페 &amp; 브런치</span><span class="en">Café &amp; brunch</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/CDLeSrdGGDytTRkTA"><span class="info"><span class="nm">수잔나의 앞치마 <span class="en">(Susanna&rsquo;s Apron)</span></span><span class="meta"><span class="ko">카페 &amp; 베이커리</span><span class="en">Café &amp; bakery</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/8en26m3rzr9dpLuf8"><span class="info"><span class="nm">Asor Coffee ⭐</span><span class="meta"><span class="ko">아랑재 건물 1층 · 평일 10:00–17:00 / 토 11:00–18:00</span><span class="en">On the 1st floor of our building · Mon–Fri 10:00–17:00, Sat 11:00–18:00</span><span class="zh">位于本楼1层 · 周一至周五 10:00–17:00，周六 11:00–18:00</span><span class="ja">同じ建物の1階 · 平日 10:00–17:00、土 11:00–18:00</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Paint%20Coffee%20%26%20Bar%20Euljiro"><span class="info"><span class="nm">Paint Coffee &amp; Bar Euljiro</span><span class="meta"><span class="ko">카페 &amp; 브런치</span><span class="en">Café &amp; brunch</span><span class="zh">咖啡与早午餐</span><span class="ja">カフェ＆ブランチ</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/CDLeSrdGGDytTRkTA"><span class="info"><span class="nm">수잔나의 앞치마 <span class="en">(Susanna&rsquo;s Apron)</span><span class="zh">(Susanna&rsquo;s Apron)</span><span class="ja">(Susanna&rsquo;s Apron)</span></span><span class="meta"><span class="ko">카페 &amp; 베이커리</span><span class="en">Café &amp; bakery</span><span class="zh">咖啡与烘焙</span><span class="ja">カフェ＆ベーカリー</span></span></span><span class="go">›</span></a></li>
             </ul>
           </div>
         </details>
 
         <details class="sub" id="stores">
-          <summary>🏪 <span class="ko">편의점 · 생활용품</span><span class="en">Convenience &amp; Essentials</span></summary>
+          <summary>🏪 <span class="ko">편의점 · 생활용품</span><span class="en">Convenience &amp; Essentials</span><span class="zh">便利店 · 生活用品</span><span class="ja">コンビニ・日用品</span></summary>
           <div class="sub-body">
             <ul class="places">
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/ndHgGtQFETwdkPJK9"><span class="info"><span class="nm">7-ELEVEN</span><span class="meta"><span class="ko">편의점 · 24시간 · 도보 1분</span><span class="en">Convenience store · open 24/7 · 1-minute walk</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/KyrNbLLYnbvjSfnU9"><span class="info"><span class="nm">Olive Young <span class="ko">광장시장점</span><span class="en">Gwangjang Market</span> 🌟</span><span class="meta"><span class="ko">화장품 · 10:00–22:00 · 도보 16분</span><span class="en">Cosmetics · 10:00–22:00 · 16-minute walk</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/ansZYjupidZ7DPz98"><span class="info"><span class="nm">Daiso <span class="ko">던던 동대문점</span><span class="en">DunDun Dongdaemun</span></span><span class="meta"><span class="ko">생활용품 · 10:30–21:00 · 도보 12분</span><span class="en">Household goods · 10:30–21:00 · 12-minute walk</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/nC6fFmGbxu6Jv4Ni8"><span class="info"><span class="nm">Olive Young <span class="ko">던던 동대문점</span><span class="en">DunDun Dongdaemun</span></span><span class="meta"><span class="ko">화장품 · 10:30–21:00 · 도보 12분</span><span class="en">Cosmetics · 10:30–21:00 · 12-minute walk</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/ndHgGtQFETwdkPJK9"><span class="info"><span class="nm">7-ELEVEN</span><span class="meta"><span class="ko">편의점 · 24시간 · 도보 1분</span><span class="en">Convenience store · open 24/7 · 1-minute walk</span><span class="zh">便利店 · 24小时营业 · 步行1分钟</span><span class="ja">コンビニ · 24時間営業 · 徒歩1分</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/KyrNbLLYnbvjSfnU9"><span class="info"><span class="nm">Olive Young <span class="ko">광장시장점</span><span class="en">Gwangjang Market</span><span class="zh">广藏市场店</span><span class="ja">広蔵市場店</span> 🌟</span><span class="meta"><span class="ko">화장품 · 10:00–22:00 · 도보 16분</span><span class="en">Cosmetics · 10:00–22:00 · 16-minute walk</span><span class="zh">化妆品 · 10:00–22:00 · 步行16分钟</span><span class="ja">コスメ · 10:00–22:00 · 徒歩16分</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/ansZYjupidZ7DPz98"><span class="info"><span class="nm">Daiso <span class="ko">던던 동대문점</span><span class="en">DunDun Dongdaemun</span><span class="zh">DunDun 东大门店</span><span class="ja">DunDun 東大門店</span></span><span class="meta"><span class="ko">생활용품 · 10:30–21:00 · 도보 12분</span><span class="en">Household goods · 10:30–21:00 · 12-minute walk</span><span class="zh">生活用品 · 10:30–21:00 · 步行12分钟</span><span class="ja">生活雑貨 · 10:30–21:00 · 徒歩12分</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/nC6fFmGbxu6Jv4Ni8"><span class="info"><span class="nm">Olive Young <span class="ko">던던 동대문점</span><span class="en">DunDun Dongdaemun</span><span class="zh">DunDun 东大门店</span><span class="ja">DunDun 東大門店</span></span><span class="meta"><span class="ko">화장품 · 10:30–21:00 · 도보 12분</span><span class="en">Cosmetics · 10:30–21:00 · 12-minute walk</span><span class="zh">化妆品 · 10:30–21:00 · 步行12分钟</span><span class="ja">コスメ · 10:30–21:00 · 徒歩12分</span></span></span><span class="go">›</span></a></li>
             </ul>
           </div>
         </details>
 
         <details class="sub" id="sights">
-          <summary>🏛️ <span class="ko">가볼 만한 곳</span><span class="en">Places to Visit</span></summary>
+          <summary>🏛️ <span class="ko">가볼 만한 곳</span><span class="en">Places to Visit</span><span class="zh">推荐景点</span><span class="ja">おすすめスポット</span></summary>
           <div class="sub-body">
             <ul class="places">
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/qTrgek34Xhs8P1kGA"><span class="info"><span class="nm">DDP <span class="ko">동대문디자인플라자</span><span class="en">Dongdaemun Design Plaza</span></span><span class="meta"><span class="ko">복합문화공간</span><span class="en">Cultural centre</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/gDbsDt653kwfZSFt6"><span class="info"><span class="nm"><span class="ko">광장시장</span><span class="en">Gwangjang Market</span></span><span class="meta"><span class="ko">전통시장 · 길거리 음식</span><span class="en">Traditional market &amp; street food</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/XhzaVQKRYD1nPQ1E7"><span class="info"><span class="nm"><span class="ko">청계천</span><span class="en">Cheonggyecheon</span></span><span class="meta"><span class="ko">산책과 러닝하기 좋은 하천</span><span class="en">Stream — great for walking &amp; running</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/4DzZb5RfZ9GLZ7QXA"><span class="info"><span class="nm"><span class="ko">창덕궁 &amp; 종묘</span><span class="en">Changdeokgung Palace &amp; Jongmyo Shrine</span></span><span class="meta"><span class="ko">문화유산</span><span class="en">Cultural landmark</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/BQuaouqqbS75vnVm7"><span class="info"><span class="nm"><span class="ko">남산골한옥마을</span><span class="en">Namsangol Hanok Village</span></span><span class="meta"><span class="ko">관광명소</span><span class="en">Tourist attraction</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/vhvwDMNy2FVZhKc98"><span class="info"><span class="nm"><span class="ko">남산공원</span><span class="en">Namsan Mountain Park</span></span><span class="meta"><span class="ko">산책 · 전망</span><span class="en">Mountain park</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/XvftgUXKu7coGMyD8"><span class="info"><span class="nm"><span class="ko">명동 쇼핑거리</span><span class="en">Myeong-dong Shopping Street</span></span><span class="meta"><span class="ko">쇼핑</span><span class="en">Shopping district</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/s7wGabDsX63tEfxp8"><span class="info"><span class="nm">DunDun Dongdaemun <span class="ko">(던던 동대문)</span></span><span class="meta"><span class="ko">쇼핑몰</span><span class="en">Shopping mall</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/QezeMGbag8QdWzca6"><span class="info"><span class="nm"><span class="ko">현대백화점 면세점 동대문점</span><span class="en">Hyundai Duty Free Dongdaemun</span></span><span class="meta"><span class="ko">면세점</span><span class="en">Duty free shopping mall</span></span></span><span class="go">›</span></a></li>
-              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/fqwb2PYbusCF1msm6"><span class="info"><span class="nm"><span class="ko">답십리 고미술상가</span><span class="en">Dapsimni Antique Shopping Mall</span></span><span class="meta"><span class="ko">골동품 상가</span><span class="en">Antique shopping</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/qTrgek34Xhs8P1kGA"><span class="info"><span class="nm">DDP <span class="ko">동대문디자인플라자</span><span class="en">Dongdaemun Design Plaza</span><span class="zh">东大门设计广场</span><span class="ja">東大門デザインプラザ</span></span><span class="meta"><span class="ko">복합문화공간</span><span class="en">Cultural centre</span><span class="zh">复合文化空间</span><span class="ja">複合文化施設</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/gDbsDt653kwfZSFt6"><span class="info"><span class="nm"><span class="ko">광장시장</span><span class="en">Gwangjang Market</span><span class="zh">广藏市场</span><span class="ja">広蔵市場</span></span><span class="meta"><span class="ko">전통시장 · 길거리 음식</span><span class="en">Traditional market &amp; street food</span><span class="zh">传统市场 · 街头小吃</span><span class="ja">伝統市場・屋台グルメ</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/XhzaVQKRYD1nPQ1E7"><span class="info"><span class="nm"><span class="ko">청계천</span><span class="en">Cheonggyecheon</span><span class="zh">清溪川</span><span class="ja">清渓川</span></span><span class="meta"><span class="ko">산책과 러닝하기 좋은 하천</span><span class="en">Stream — great for walking &amp; running</span><span class="zh">溪流 — 适合散步和跑步</span><span class="ja">川沿いの遊歩道 — 散歩やランニングに最適</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/4DzZb5RfZ9GLZ7QXA"><span class="info"><span class="nm"><span class="ko">창덕궁 &amp; 종묘</span><span class="en">Changdeokgung Palace &amp; Jongmyo Shrine</span><span class="zh">昌德宫与宗庙</span><span class="ja">昌徳宮・宗廟</span></span><span class="meta"><span class="ko">문화유산</span><span class="en">Cultural landmark</span><span class="zh">文化遗产</span><span class="ja">文化遺産</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/BQuaouqqbS75vnVm7"><span class="info"><span class="nm"><span class="ko">남산골한옥마을</span><span class="en">Namsangol Hanok Village</span><span class="zh">南山谷韩屋村</span><span class="ja">南山コル韓屋村</span></span><span class="meta"><span class="ko">관광명소</span><span class="en">Tourist attraction</span><span class="zh">旅游景点</span><span class="ja">観光スポット</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/vhvwDMNy2FVZhKc98"><span class="info"><span class="nm"><span class="ko">남산공원</span><span class="en">Namsan Mountain Park</span><span class="zh">南山公园</span><span class="ja">南山公園</span></span><span class="meta"><span class="ko">산책 · 전망</span><span class="en">Mountain park</span><span class="zh">散步 · 观景</span><span class="ja">散策・展望</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/XvftgUXKu7coGMyD8"><span class="info"><span class="nm"><span class="ko">명동 쇼핑거리</span><span class="en">Myeong-dong Shopping Street</span><span class="zh">明洞购物街</span><span class="ja">明洞ショッピングストリート</span></span><span class="meta"><span class="ko">쇼핑</span><span class="en">Shopping district</span><span class="zh">购物区</span><span class="ja">ショッピング街</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/s7wGabDsX63tEfxp8"><span class="info"><span class="nm">DunDun Dongdaemun <span class="ko">(던던 동대문)</span></span><span class="meta"><span class="ko">쇼핑몰</span><span class="en">Shopping mall</span><span class="zh">购物中心</span><span class="ja">ショッピングモール</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/QezeMGbag8QdWzca6"><span class="info"><span class="nm"><span class="ko">현대백화점 면세점 동대문점</span><span class="en">Hyundai Duty Free Dongdaemun</span><span class="zh">现代百货免税店 东大门店</span><span class="ja">現代百貨店免税店 東大門店</span></span><span class="meta"><span class="ko">면세점</span><span class="en">Duty free shopping mall</span><span class="zh">免税店</span><span class="ja">免税店</span></span></span><span class="go">›</span></a></li>
+              <li><a target="_blank" rel="noopener" href="https://maps.app.goo.gl/fqwb2PYbusCF1msm6"><span class="info"><span class="nm"><span class="ko">답십리 고미술상가</span><span class="en">Dapsimni Antique Shopping Mall</span><span class="zh">踏十里古美术商街</span><span class="ja">踏十里古美術商街</span></span><span class="meta"><span class="ko">골동품 상가</span><span class="en">Antique shopping</span><span class="zh">古董商街</span><span class="ja">骨董品ショッピング</span></span></span><span class="go">›</span></a></li>
             </ul>
           </div>
         </details>
@@ -1145,22 +1286,26 @@
 
     <!-- ============ EMERGENCY ============ -->
     <details class="sec" id="emergency">
-      <summary><span class="ico">🚨</span><span class="ko">비상 안내</span><span class="en">Emergency</span></summary>
+      <summary><span class="ico">🚨</span><span class="ko">비상 안내</span><span class="en">Emergency</span><span class="zh">紧急情况</span><span class="ja">緊急時のご案内</span></summary>
       <div class="sec-body">
         <p>
           <span class="ko">머무시는 동안 긴급한 상황이 생기면 아래 번호로 연락하세요. 통화료는 무료입니다.</span>
           <span class="en">For urgent situations during your stay, use the emergency numbers below. These calls are free.</span>
+          <span class="zh">入住期间如遇紧急情况，请拨打以下紧急电话，通话免费。</span>
+          <span class="ja">滞在中に緊急の事態が起きた場合は、下記の番号にご連絡ください。通話料は無料です。</span>
         </p>
         <div class="tel-grid">
-          <a href="tel:119"><span class="num">119</span><span class="who"><span class="ko">화재 · 구조 · 구급</span><span class="en">Fire · Rescue<br>Ambulance</span></span></a>
-          <a href="tel:112"><span class="num">112</span><span class="who"><span class="ko">경찰</span><span class="en">Police</span></span></a>
-          <a href="tel:1330"><span class="num">1330</span><span class="who"><span class="ko">관광통역안내<br>(24시간, 다국어)</span><span class="en">Tourist hotline<br>(24h, multilingual)</span></span></a>
+          <a href="tel:119"><span class="num">119</span><span class="who"><span class="ko">화재 · 구조 · 구급</span><span class="en">Fire · Rescue<br>Ambulance</span><span class="zh">火警 · 救援<br>急救</span><span class="ja">火災・救助<br>救急</span></span></a>
+          <a href="tel:112"><span class="num">112</span><span class="who"><span class="ko">경찰</span><span class="en">Police</span><span class="zh">报警</span><span class="ja">警察</span></span></a>
+          <a href="tel:1330"><span class="num">1330</span><span class="who"><span class="ko">관광통역안내<br>(24시간, 다국어)</span><span class="en">Tourist hotline<br>(24h, multilingual)</span><span class="zh">旅游咨询热线<br>（24小时，多语种）</span><span class="ja">観光案内ダイヤル<br>（24時間・多言語対応）</span></span></a>
         </div>
 
-        <h3><span class="ko">피난 안내도</span><span class="en">Evacuation Plans</span></h3>
+        <h3><span class="ko">피난 안내도</span><span class="en">Evacuation Plans</span><span class="zh">疏散示意图</span><span class="ja">避難経路図</span></h3>
         <p>
           <span class="ko">숙소 위치에 해당하는 안내도를 확인해 주세요. 이미지를 누르면 크게 볼 수 있습니다.</span>
           <span class="en">Check the plan for your unit. Tap an image to enlarge it.</span>
+          <span class="zh">请查看您所住房源对应的示意图。点击图片可放大。</span>
+          <span class="ja">ご滞在のお部屋に該当する経路図をご確認ください。画像をタップすると拡大します。</span>
         </p>
 
         <details class="sub" id="evac-2f">
@@ -1181,238 +1326,288 @@
           </div>
         </details>
 
-        <h4><span class="ko">화재 시 대피 방법</span><span class="en">In case of fire</span></h4>
+        <h4><span class="ko">화재 시 대피 방법</span><span class="en">In case of fire</span><span class="zh">火灾时如何疏散</span><span class="ja">火災時の避難方法</span></h4>
         <ol>
-          <li><span class="ko">&ldquo;불이야!&rdquo;라고 크게 외치십시오.</span><span class="en">Shout &ldquo;Bul-iya!&rdquo; (Fire!) as loudly as you can.</span></li>
-          <li><span class="ko">화재경보 비상벨을 누르십시오.</span><span class="en">Push the emergency bell.</span></li>
-          <li><span class="ko">몸을 낮추고 대피 안내도의 동선을 따라 신속하게 대피하십시오.</span><span class="en">Lower your body and evacuate quickly along the marked exit route.</span></li>
+          <li><span class="ko">&ldquo;불이야!&rdquo;라고 크게 외치십시오.</span><span class="en">Shout &ldquo;Bul-iya!&rdquo; (Fire!) as loudly as you can.</span><span class="zh">尽量大声喊 &ldquo;Bul-iya!&rdquo;（着火啦！）</span><span class="ja">「Bul-iya!」（火事だ！）とできるだけ大きな声で叫んでください。</span></li>
+          <li><span class="ko">화재경보 비상벨을 누르십시오.</span><span class="en">Push the emergency bell.</span><span class="zh">按下火灾报警按钮。</span><span class="ja">非常ベルを押してください。</span></li>
+          <li><span class="ko">몸을 낮추고 대피 안내도의 동선을 따라 신속하게 대피하십시오.</span><span class="en">Lower your body and evacuate quickly along the marked exit route.</span><span class="zh">压低身体，沿疏散图标示的路线迅速撤离。</span><span class="ja">姿勢を低くし、避難経路図のルートに沿って速やかに避難してください。</span></li>
         </ol>
 
-        <h4><span class="ko">소화기 사용법</span><span class="en">Using a fire extinguisher</span></h4>
+        <h4><span class="ko">소화기 사용법</span><span class="en">Using a fire extinguisher</span><span class="zh">灭火器使用方法</span><span class="ja">消火器の使い方</span></h4>
         <ol>
-          <li><span class="ko">손잡이의 안전핀을 잡아당겨 뽑습니다.</span><span class="en">Remove the safety pin.</span></li>
-          <li><span class="ko">노즐을 잡고 불 쪽을 향합니다.</span><span class="en">Aim at the base of the fire.</span></li>
-          <li><span class="ko">손잡이를 꽉 움켜쥡니다.</span><span class="en">Squeeze the handle.</span></li>
-          <li><span class="ko">분말을 좌우로 골고루 분사합니다.</span><span class="en">Sweep from side to side.</span></li>
+          <li><span class="ko">손잡이의 안전핀을 잡아당겨 뽑습니다.</span><span class="en">Remove the safety pin.</span><span class="zh">拔出安全销。</span><span class="ja">安全ピンを引き抜きます。</span></li>
+          <li><span class="ko">노즐을 잡고 불 쪽을 향합니다.</span><span class="en">Aim at the base of the fire.</span><span class="zh">将喷嘴对准火源根部。</span><span class="ja">ノズルを火元に向けます。</span></li>
+          <li><span class="ko">손잡이를 꽉 움켜쥡니다.</span><span class="en">Squeeze the handle.</span><span class="zh">用力握紧压把。</span><span class="ja">レバーを強く握ります。</span></li>
+          <li><span class="ko">분말을 좌우로 골고루 분사합니다.</span><span class="en">Sweep from side to side.</span><span class="zh">左右来回均匀喷射。</span><span class="ja">左右にまんべんなく噴射します。</span></li>
         </ol>
 
-        <h4><span class="ko">완강기 사용법</span><span class="en">Using a slow descender</span></h4>
+        <h4><span class="ko">완강기 사용법</span><span class="en">Using a slow descender</span><span class="zh">缓降器使用方法</span><span class="ja">緩降機の使い方</span></h4>
         <ol>
-          <li><span class="ko">지지대 고리에 완강기 후크를 걸고 잠급니다.</span><span class="en">Hook the descender to the support and lock it.</span></li>
-          <li><span class="ko">지지대를 창밖으로 밀고 줄을 아래로 던집니다.</span><span class="en">Push the support outside and throw the reel down.</span></li>
-          <li><span class="ko">안전벨트를 가슴 높이(겨드랑이)까지 착용하고 조입니다.</span><span class="en">Wear the safety belt up to chest height and tighten it.</span></li>
-          <li><span class="ko">벽을 짚으며 천천히 내려갑니다.</span><span class="en">Descend safely, steadying yourself against the wall.</span></li>
+          <li><span class="ko">지지대 고리에 완강기 후크를 걸고 잠급니다.</span><span class="en">Hook the descender to the support and lock it.</span><span class="zh">将缓降器挂钩挂在支架环上并锁好。</span><span class="ja">緩降機のフックを支持金具の輪に掛けてロックします。</span></li>
+          <li><span class="ko">지지대를 창밖으로 밀고 줄을 아래로 던집니다.</span><span class="en">Push the support outside and throw the reel down.</span><span class="zh">将支架推出窗外，把绳索卷盘扔下去。</span><span class="ja">支持金具を窓の外へ押し出し、ロープのリールを下に投げます。</span></li>
+          <li><span class="ko">안전벨트를 가슴 높이(겨드랑이)까지 착용하고 조입니다.</span><span class="en">Wear the safety belt up to chest height and tighten it.</span><span class="zh">将安全带套至胸部（腋下）高度并收紧。</span><span class="ja">安全ベルトを胸の高さ（脇の下）まで着けて締めます。</span></li>
+          <li><span class="ko">벽을 짚으며 천천히 내려갑니다.</span><span class="en">Descend safely, steadying yourself against the wall.</span><span class="zh">手扶墙壁，缓慢安全地下降。</span><span class="ja">壁に手をつきながら、ゆっくり安全に降ります。</span></li>
         </ol>
       </div>
     </details>
 
     <!-- ============ FAQ ============ -->
     <details class="sec" id="faq">
-      <summary><span class="ico">💡</span><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span></summary>
+      <summary><span class="ico">💡</span><span class="ko">자주 묻는 질문</span><span class="en">FAQ</span><span class="zh">常见问题</span><span class="ja">よくある質問</span></summary>
       <div class="sec-body">
 
-        <h3><span class="ko">짐 보관</span><span class="en">Luggage Storage</span></h3>
+        <h3><span class="ko">짐 보관</span><span class="en">Luggage Storage</span><span class="zh">行李寄存</span><span class="ja">荷物預かり</span></h3>
 
         <details class="sub" id="faq-luggage-before">
-          <summary><span class="ko">체크인 전에 짐을 맡길 수 있나요?</span><span class="en">Can I drop off my luggage before check-in?</span></summary>
+          <summary><span class="ko">체크인 전에 짐을 맡길 수 있나요?</span><span class="en">Can I drop off my luggage before check-in?</span><span class="zh">入住前可以寄存行李吗？</span><span class="ja">チェックイン前に荷物を預けられますか？</span></summary>
           <div class="sub-body">
             <p>
               <span class="ko">네, <strong>낮 12시부터</strong> 맡기실 수 있습니다. 무료입니다. 도착 전에 Airbnb 또는 Booking.com 메시지로 미리 알려주세요.</span>
               <span class="en">Yes — from <strong>12:00 noon</strong>, free of charge. Please let us know in advance via Airbnb or Booking.com message.</span>
+              <span class="zh">可以——<strong>中午12:00</strong>起即可寄存，免费。请提前通过 Airbnb 或 Booking.com 消息告知我们。</span>
+              <span class="ja">はい、<strong>正午12:00</strong>から無料でお預かりできます。事前に Airbnb または Booking.com のメッセージでお知らせください。</span>
             </p>
             <p>
               <span class="ko">보관 장소는 예약하신 층(2층 아라 / 3층 마루)의 <strong>엘리베이터 앞 공간</strong>입니다.</span>
               <span class="en">Leave it in the <strong>elevator lobby on your floor</strong> (2F Ara / 3F Maru).</span>
+              <span class="zh">请放在<strong>您所住楼层的电梯厅</strong>（2楼 Ara / 3楼 Maru）。</span>
+              <span class="ja">ご予約のフロアの<strong>エレベーター前のスペース</strong>（2階 アラ / 3階 マル）に置いてください。</span>
             </p>
             <figure>
               <img loading="lazy" src="img/faq-luggage-checkin.jpg" alt="Luggage drop-off spot in the elevator lobby" width="1000" height="539">
               <figcaption>
                 <span class="ko">엘리베이터 앞 ★ 표시 자리</span>
                 <span class="en">The spot marked ★ beside the elevator</span>
+                <span class="zh">电梯旁标有 ★ 的位置</span>
+                <span class="ja">エレベーター横の★印の場所</span>
               </figcaption>
             </figure>
           </div>
         </details>
 
         <details class="sub" id="faq-luggage-after">
-          <summary><span class="ko">체크아웃 후에도 짐을 맡길 수 있나요?</span><span class="en">Can I leave my luggage after check-out?</span></summary>
+          <summary><span class="ko">체크아웃 후에도 짐을 맡길 수 있나요?</span><span class="en">Can I leave my luggage after check-out?</span><span class="zh">退房后可以寄存行李吗？</span><span class="ja">チェックアウト後も荷物を預けられますか？</span></summary>
           <div class="sub-body">
             <p>
               <span class="ko">네, <strong>당일 오후 4시까지</strong> 가능합니다. 무료입니다. 그보다 늦게까지 필요하시면 메시지로 말씀해 주세요. 가능한 만큼 맞춰 드리겠습니다.</span>
               <span class="en">Yes — until <strong>4:00 PM on the same day</strong>, free of charge. If you need longer, send us a message and we will do our best to accommodate you.</span>
+              <span class="zh">可以——可寄存至<strong>当天下午4:00</strong>，免费。如需更久，请给我们发消息，我们会尽量配合。</span>
+              <span class="ja">はい、<strong>当日午後4:00まで</strong>無料でお預かりできます。それ以降も必要な場合はメッセージでご相談ください。できる限り対応いたします。</span>
             </p>
             <p>
               <span class="ko">보관 장소는 <strong>1층과 2층 사이 계단참</strong>입니다.</span>
               <span class="en">Leave it on the <strong>stair landing between the 1st and 2nd floors</strong>.</span>
+              <span class="zh">请放在<strong>1楼和2楼之间的楼梯平台</strong>。</span>
+              <span class="ja"><strong>1階と2階の間の踊り場</strong>に置いてください。</span>
             </p>
             <figure>
               <img loading="lazy" src="img/faq-luggage-checkout.jpg" alt="Luggage left on the stair landing between the 1st and 2nd floors" width="1000" height="1333">
               <figcaption>
                 <span class="ko">1층과 2층 사이 계단참</span>
                 <span class="en">Stair landing between 1F and 2F</span>
+                <span class="zh">1楼与2楼之间的楼梯平台</span>
+                <span class="ja">1階と2階の間の踊り場</span>
               </figcaption>
             </figure>
           </div>
         </details>
 
         <details class="sub" id="faq-luggage-safe">
-          <summary><span class="ko">맡긴 짐은 안전한가요?</span><span class="en">Is my luggage safe there?</span></summary>
+          <summary><span class="ko">맡긴 짐은 안전한가요?</span><span class="en">Is my luggage safe there?</span><span class="zh">寄存的行李安全吗？</span><span class="ja">預けた荷物は安全ですか？</span></summary>
           <div class="sub-body">
             <p>
               <span class="ko">두 곳 모두 문이 잠기지 않은 개방된 공간이지만, <strong>CCTV로 녹화되고 있습니다.</strong></span>
               <span class="en">Both spots are open and not locked, but they are <strong>covered by CCTV</strong>.</span>
+              <span class="zh">两处都是开放空间，不上锁，但<strong>有 CCTV 监控录像</strong>。</span>
+              <span class="ja">どちらも施錠されていないオープンなスペースですが、<strong>防犯カメラで録画しています</strong>。</span>
             </p>
             <div class="warn">
               <span class="ko">다만 분실이나 파손에 대해서는 저희가 책임지기 어렵습니다. 여권, 현금, 노트북 같은 귀중품은 꼭 직접 지니고 다녀 주세요.</span>
               <span class="en">That said, we cannot take responsibility for loss or damage. Please keep valuables such as your passport, cash and laptop with you.</span>
+              <span class="zh">不过，对于遗失或损坏我们无法承担责任。护照、现金、笔记本电脑等贵重物品请务必随身携带。</span>
+              <span class="ja">ただし、紛失や破損については責任を負いかねます。パスポート、現金、ノートパソコンなどの貴重品は必ずお持ちください。</span>
             </div>
           </div>
         </details>
 
-        <h3><span class="ko">체크인 · 체크아웃</span><span class="en">Check-in &amp; Check-out</span></h3>
+        <h3><span class="ko">체크인 · 체크아웃</span><span class="en">Check-in &amp; Check-out</span><span class="zh">入住与退房</span><span class="ja">チェックイン・チェックアウト</span></h3>
 
         <details class="sub" id="faq-early-checkin">
-          <summary><span class="ko">더 일찍 체크인할 수 있나요?</span><span class="en">Can I check in earlier?</span></summary>
+          <summary><span class="ko">더 일찍 체크인할 수 있나요?</span><span class="en">Can I check in earlier?</span><span class="zh">可以提前入住吗？</span><span class="ja">もっと早くチェックインできますか？</span></summary>
           <div class="sub-body">
             <p>
               <span class="ko">체크인은 오후 4시부터입니다. 전날 객실이 비어 있지 않으면 청소 시간이 필요해 미리 약속드리기는 어렵습니다.</span>
               <span class="en">Check-in starts at 4:00 PM. If the room is occupied the night before, we need that time to clean it, so we cannot promise an early check-in.</span>
+              <span class="zh">入住时间为下午4:00起。如前一晚房间有客人入住，我们需要这段时间打扫，因此无法保证提前入住。</span>
+              <span class="ja">チェックインは午後4:00からです。前夜にお部屋にご宿泊がある場合は清掃の時間が必要なため、アーリーチェックインはお約束できません。</span>
             </p>
             <p>
               <span class="ko">다만 청소가 예정보다 일찍 끝나면 <strong>1~2시간 정도 일찍 입실</strong>하실 수 있고, 가능해지는 대로 메시지로 알려 드립니다. <strong>추가 요금은 없습니다.</strong></span>
               <span class="en">However, if cleaning finishes ahead of schedule you may be able to come in <strong>1–2 hours early</strong>, and we will message you as soon as we know. <strong>There is no extra charge.</strong></span>
+              <span class="zh">不过，如果打扫提前完成，您可能可以<strong>提前1–2小时</strong>入住，我们一确定就会发消息通知您。<strong>不收取额外费用。</strong></span>
+              <span class="ja">ただし、清掃が予定より早く終われば<strong>1～2時間ほど早く</strong>入室できる場合があり、決まり次第メッセージでお知らせします。<strong>追加料金はかかりません。</strong></span>
             </p>
             <div class="note">
               <span class="ko">일찍 도착하시면 <strong>짐을 맡기고 근처를 둘러보시는 편</strong>을 권해 드립니다. 짐 보관은 낮 12시부터 가능합니다.</span>
               <span class="en">If you arrive early, we recommend <strong>dropping off your luggage and exploring the neighbourhood</strong> — luggage storage is available from 12:00 noon.</span>
+              <span class="zh">如果提前到达，建议您<strong>先寄存行李，到附近逛逛</strong>——中午12:00起可寄存行李。</span>
+              <span class="ja">早めに到着された場合は、<strong>荷物を預けて近所を散策される</strong>のがおすすめです。荷物は正午12:00からお預かりできます。</span>
             </div>
           </div>
         </details>
 
         <details class="sub" id="faq-late-checkout">
-          <summary><span class="ko">체크아웃 시간을 늦출 수 있나요?</span><span class="en">Can I check out later?</span></summary>
+          <summary><span class="ko">체크아웃 시간을 늦출 수 있나요?</span><span class="en">Can I check out later?</span><span class="zh">可以晚点退房吗？</span><span class="ja">チェックアウトを遅らせることはできますか？</span></summary>
           <div class="sub-body">
             <p>
               <span class="ko">다음 게스트를 맞을 청소 시간이 필요해 체크아웃 시간(오전 11시) 연장은 어렵습니다.</span>
               <span class="en">We need the time to prepare the room for the next guest, so we are not able to extend the 11:00 AM check-out.</span>
+              <span class="zh">我们需要时间为下一位客人整理房间，因此无法延长上午11:00的退房时间。</span>
+              <span class="ja">次のお客様をお迎えする清掃時間が必要なため、チェックアウト（午前11:00）の延長はお受けできません。</span>
             </p>
             <div class="note">
               <span class="ko">대신 <strong>오후 4시까지 짐을 맡아 드리니</strong> 체크아웃 후에도 편하게 일정을 보내실 수 있습니다.</span>
               <span class="en">Instead, <strong>we will keep your luggage until 4:00 PM</strong>, so you can enjoy the rest of your day.</span>
+              <span class="zh">不过，<strong>我们可以帮您保管行李至下午4:00</strong>，退房后也可以轻松安排行程。</span>
+              <span class="ja">その代わり、<strong>午後4:00まで荷物をお預かりします</strong>ので、チェックアウト後も気軽にお過ごしいただけます。</span>
             </div>
           </div>
         </details>
 
         <details class="sub" id="faq-late-arrival">
-          <summary><span class="ko">밤늦게 도착해도 되나요?</span><span class="en">Can I arrive late at night?</span></summary>
+          <summary><span class="ko">밤늦게 도착해도 되나요?</span><span class="en">Can I arrive late at night?</span><span class="zh">可以深夜到达吗？</span><span class="ja">夜遅くに到着しても大丈夫ですか？</span></summary>
           <div class="sub-body">
             <p>
               <span class="ko">네, 입실 마감 시간은 없습니다. 몇 시에 도착하셔도 괜찮습니다.</span>
               <span class="en">Yes — there is no arrival cut-off. Any time is fine.</span>
+              <span class="zh">可以，没有入住截止时间，任何时间到达都没问题。</span>
+              <span class="ja">はい、到着時間の締め切りはありません。何時に到着されても大丈夫です。</span>
             </p>
             <p>
               <span class="ko">건물 1층 출입문은 밤에도 잠기지 않아 언제든 들어오실 수 있습니다. 다만 도착 예정 시간을 메시지로 미리 알려주시면 더 잘 준비해 드릴 수 있습니다.</span>
               <span class="en">The building's ground-floor entrance is not locked at night, so you can come in whenever you arrive. Please message us your estimated arrival time so we can be ready for you.</span>
+              <span class="zh">大楼一楼的入口夜间不上锁，随时都可以进来。请提前发消息告诉我们预计到达时间，方便我们做好准备。</span>
+              <span class="ja">建物1階の入口は夜間も施錠されていないため、いつでもお入りいただけます。到着予定時刻をメッセージで事前にお知らせいただければ、準備を整えてお待ちします。</span>
             </p>
           </div>
         </details>
 
-        <h3><span class="ko">비품 · 청소</span><span class="en">Amenities &amp; Cleaning</span></h3>
+        <h3><span class="ko">비품 · 청소</span><span class="en">Amenities &amp; Cleaning</span><span class="zh">用品与清洁</span><span class="ja">備品・清掃</span></h3>
 
         <details class="sub" id="faq-towels">
-          <summary><span class="ko">수건은 어떤 것이 제공되나요?</span><span class="en">What towels are provided?</span></summary>
+          <summary><span class="ko">수건은 어떤 것이 제공되나요?</span><span class="en">What towels are provided?</span><span class="zh">提供什么样的毛巾？</span><span class="ja">どんなタオルがありますか？</span></summary>
           <div class="sub-body">
             <p>
               <span class="ko">객실에는 한국에서 흔히 쓰는 <strong>40 × 80cm 크기의 수건</strong>이 준비되어 있습니다.</span>
               <span class="en">Each room is stocked with <strong>40 × 80 cm towels</strong>, the size commonly used in Korea.</span>
+              <span class="zh">每个房间都备有韩国常用的<strong>40 × 80 cm毛巾</strong>。</span>
+              <span class="ja">各部屋には、韓国で一般的な<strong>40 × 80 cmのタオル</strong>をご用意しています。</span>
             </p>
             <div class="note">
               <span class="ko">더 큰 <strong>목욕 수건이 필요하시면 무료로 준비해 드립니다.</strong> 다만 미리 세팅해 두어야 하므로 <strong>도착하시기 전에</strong> 메시지로 요청해 주세요.</span>
               <span class="en">If you would like larger <strong>bath towels, we will provide them free of charge.</strong> We need to set them out in advance, so please <strong>message us before you arrive</strong>.</span>
+              <span class="zh">如需更大的<strong>浴巾，我们可免费提供。</strong>由于需要提前准备，请<strong>在到达前发消息告诉我们</strong>。</span>
+              <span class="ja">より大きな<strong>バスタオルが必要な場合は、無料でご用意します。</strong>事前にセットしておく必要があるため、<strong>ご到着前に</strong>メッセージでお知らせください。</span>
             </div>
           </div>
         </details>
 
         <details class="sub" id="faq-amenities">
-          <summary><span class="ko">어떤 비품이 있나요?</span><span class="en">What amenities are provided?</span></summary>
+          <summary><span class="ko">어떤 비품이 있나요?</span><span class="en">What amenities are provided?</span><span class="zh">提供哪些用品？</span><span class="ja">どんな備品がありますか？</span></summary>
           <div class="sub-body">
-            <h4><span class="ko">준비되어 있습니다</span><span class="en">Provided</span></h4>
+            <h4><span class="ko">준비되어 있습니다</span><span class="en">Provided</span><span class="zh">有提供</span><span class="ja">ご用意しているもの</span></h4>
             <p>
               <span class="ko">슬리퍼 · 샴푸 · 바디워시 · 칫솔 · 치약 · 헤어드라이어 · 고데기 · 다리미 · 세탁 세제 · 섬유유연제 · 주방 세제 · 일회용 수세미 · 화장실 휴지 · 각티슈 · 생수 · 커피 · 차 · 정수기 · 구급상자 · 러기지 저울(수하물 무게 측정)</span>
               <span class="en">Slippers · shampoo · body wash · toothbrush · toothpaste · hair dryer · hair straightener · iron · laundry detergent · fabric softener · dish soap · disposable sponges · toilet paper · tissues · bottled water · coffee · tea · water purifier · first-aid kit · luggage scale</span>
+              <span class="zh">拖鞋 · 洗发水 · 沐浴露 · 牙刷 · 牙膏 · 吹风机 · 直发夹板 · 熨斗 · 洗衣液 · 柔顺剂 · 洗洁精 · 一次性洗碗海绵 · 卫生纸 · 抽纸 · 瓶装水 · 咖啡 · 茶 · 净水器 · 急救箱 · 行李秤</span>
+              <span class="ja">スリッパ · シャンプー · ボディソープ · 歯ブラシ · 歯磨き粉 · ヘアドライヤー · ヘアアイロン · アイロン · 洗濯洗剤 · 柔軟剤 · 食器用洗剤 · 使い捨てスポンジ · トイレットペーパー · ティッシュ · ミネラルウォーター · コーヒー · お茶 · 浄水器 · 救急箱 · ラゲッジスケール（荷物の重さを量れます）</span>
             </p>
-            <h4><span class="ko">없습니다</span><span class="en">Not provided</span></h4>
+            <h4><span class="ko">없습니다</span><span class="en">Not provided</span><span class="zh">未提供</span><span class="ja">ご用意していないもの</span></h4>
             <p>
               <span class="ko">우산 · 변압기</span>
               <span class="en">Umbrellas · voltage transformers</span>
+              <span class="zh">雨伞 · 变压器</span>
+              <span class="ja">傘 · 変圧器</span>
             </p>
           </div>
         </details>
 
         <details class="sub" id="faq-cleaning">
-          <summary><span class="ko">숙박 중에 청소를 받을 수 있나요?</span><span class="en">Is cleaning available during my stay?</span></summary>
+          <summary><span class="ko">숙박 중에 청소를 받을 수 있나요?</span><span class="en">Is cleaning available during my stay?</span><span class="zh">住宿期间可以打扫房间吗？</span><span class="ja">滞在中に清掃してもらえますか？</span></summary>
           <div class="sub-body">
             <p>
               <span class="ko"><strong>5박 이상</strong> 머무시는 경우, 요청하시면 숙박 중에 청소해 드립니다. <strong>무료</strong>입니다.</span>
               <span class="en">For stays of <strong>5 nights or more</strong>, we will clean your room on request, <strong>free of charge</strong>.</span>
+              <span class="zh">入住<strong>5晚及以上</strong>的客人，可应要求在住宿期间打扫房间，<strong>免费</strong>。</span>
+              <span class="ja"><strong>5泊以上</strong>ご滞在の場合、ご希望があれば滞在中に<strong>無料</strong>で清掃いたします。</span>
             </p>
             <p>
               <span class="ko">이때 쓰레기도 함께 치워 드리니 필요하시면 메시지로 말씀해 주세요.</span>
               <span class="en">We will take out the trash at the same time — just send us a message.</span>
+              <span class="zh">届时也会一并清理垃圾，需要时请发消息告诉我们。</span>
+              <span class="ja">その際にゴミも回収しますので、必要な場合はメッセージでお知らせください。</span>
             </p>
           </div>
         </details>
 
         <details class="sub" id="faq-linens">
-          <summary><span class="ko">사용한 수건과 침구는 어디에 두고 가나요?</span><span class="en">Where do I leave used towels and bedding?</span></summary>
+          <summary><span class="ko">사용한 수건과 침구는 어디에 두고 가나요?</span><span class="en">Where do I leave used towels and bedding?</span><span class="zh">用过的毛巾和床品放在哪里？</span><span class="ja">使用済みのタオルや寝具はどこに置けばいいですか？</span></summary>
           <div class="sub-body">
             <p>
               <span class="ko">바구니에 담아 두시거나 세탁기 안에 넣어 주시면 됩니다.</span>
               <span class="en">Please put them in the basket, or inside the washing machine.</span>
+              <span class="zh">请放进篮子里，或放入洗衣机内。</span>
+              <span class="ja">カゴに入れるか、洗濯機の中に入れておいてください。</span>
             </p>
           </div>
         </details>
 
-        <h3><span class="ko">생활</span><span class="en">Daily Life</span></h3>
+        <h3><span class="ko">생활</span><span class="en">Daily Life</span><span class="zh">日常生活</span><span class="ja">生活</span></h3>
 
         <details class="sub" id="faq-delivery">
-          <summary><span class="ko">배달 음식을 시켜도 되나요?</span><span class="en">Can I order food delivery?</span></summary>
+          <summary><span class="ko">배달 음식을 시켜도 되나요?</span><span class="en">Can I order food delivery?</span><span class="zh">可以叫外卖吗？</span><span class="ja">デリバリーを頼んでもいいですか？</span></summary>
           <div class="sub-body">
             <p>
               <span class="ko">네, 얼마든지 가능합니다. 배달 기사님이 <strong>객실 문 앞까지</strong> 와 주시고, 공동현관 비밀번호는 따로 없어 바로 올라오실 수 있습니다.</span>
               <span class="en">Absolutely. Delivery riders come <strong>right to your door</strong>, and there is no building entrance code, so they can come straight up.</span>
+              <span class="zh">当然可以。外卖骑手会送到<strong>房门口</strong>，大楼入口没有密码，可以直接上楼。</span>
+              <span class="ja">もちろんです。配達員が<strong>お部屋のドアの前まで</strong>届けてくれます。建物の入口に暗証番号はないので、そのまま上がってこられます。</span>
             </p>
             <p>
               <span class="ko">배달 앱에는 아래 주소를 입력해 주세요.</span>
               <span class="en">Enter the Korean address below in the delivery app — copy it exactly.</span>
+              <span class="zh">请在外卖应用中输入下方的韩文地址——请原样复制。</span>
+              <span class="ja">デリバリーアプリには下の韓国語の住所を入力してください。そのままコピーしてお使いください。</span>
             </p>
             <div class="copyrow">
               <div class="val">
-                <small><span class="ko">2층 아라</span><span class="en">2F ARA</span></small>
+                <small><span class="ko">2층 아라</span><span class="en">2F ARA</span><span class="zh">2楼 Ara</span><span class="ja">2階 アラ</span></small>
                 서울 중구 마른내로12길 7-1, 아랑재 2층
               </div>
               <button type="button" class="copybtn" data-copy="서울 중구 마른내로12길 7-1, 아랑재 2층">
-                <span class="ko">복사</span><span class="en">Copy</span>
+                <span class="ko">복사</span><span class="en">Copy</span><span class="zh">复制</span><span class="ja">コピー</span>
               </button>
             </div>
             <div class="copyrow">
               <div class="val">
-                <small><span class="ko">3층 마루</span><span class="en">3F MARU</span></small>
+                <small><span class="ko">3층 마루</span><span class="en">3F MARU</span><span class="zh">3楼 Maru</span><span class="ja">3階 マル</span></small>
                 서울 중구 마른내로12길 7-1, 아랑재 3층
               </div>
               <button type="button" class="copybtn" data-copy="서울 중구 마른내로12길 7-1, 아랑재 3층">
-                <span class="ko">복사</span><span class="en">Copy</span>
+                <span class="ko">복사</span><span class="en">Copy</span><span class="zh">复制</span><span class="ja">コピー</span>
               </button>
             </div>
           </div>
         </details>
 
         <details class="sub" id="faq-outlets">
-          <summary><span class="ko">콘센트가 어떤 타입인가요? 제 플러그를 꽂을 수 있나요?</span><span class="en">What type of power outlet is there? Will my plug fit?</span></summary>
+          <summary><span class="ko">콘센트가 어떤 타입인가요? 제 플러그를 꽂을 수 있나요?</span><span class="en">What type of power outlet is there? Will my plug fit?</span><span class="zh">插座是什么类型？我的插头能用吗？</span><span class="ja">コンセントはどのタイプですか？手持ちのプラグは使えますか？</span></summary>
           <div class="sub-body">
             <p>
               <span class="ko">객실 벽에 <strong>멀티 콘센트</strong>가 설치되어 있습니다. 한국 · 일본 · 미국 · 유럽 · 영국 등 대부분의 플러그를 변환 어댑터 없이 그대로 꽂으실 수 있고, <strong>USB-A와 USB-C 충전 포트</strong>도 함께 있어 휴대폰은 케이블만 있으면 됩니다.</span>
               <span class="en">Each room has a <strong>universal multi-socket</strong> on the wall. Plugs from Korea, Japan, the US, Europe and the UK fit directly without an adapter, and there are <strong>USB-A and USB-C charging ports</strong> as well — for your phone you only need a cable.</span>
+              <span class="zh">每个房间的墙上都装有<strong>万能多用插座</strong>。韩国、日本、美国、欧洲、英国等大部分插头无需转换器即可直接使用，还配有<strong>USB-A和USB-C充电口</strong>——手机只需带数据线即可。</span>
+              <span class="ja">各部屋の壁には<strong>マルチコンセント</strong>が設置されています。韓国・日本・アメリカ・ヨーロッパ・イギリスなど、ほとんどのプラグが変換アダプターなしでそのまま差し込め、<strong>USB-AとUSB-Cの充電ポート</strong>もあるので、スマートフォンはケーブルだけあれば充電できます。</span>
             </p>
             <figure>
               <img loading="lazy" src="img/faq-outlet.jpg" alt="Universal multi-socket with USB-A and USB-C ports" width="1000" height="1080">
@@ -1424,87 +1619,115 @@
               <span class="en"><strong>⚠️ However, the voltage is 220V, and we do not provide voltage transformers.</strong><br>
                 Devices made for 100V or 110V only — such as hair dryers or straighteners from Japan or the US — can be damaged or catch fire. Always check the voltage printed on your device.<br>
                 Most phone chargers and laptop adapters are rated 100–240V and work as they are.</span>
+              <span class="zh"><strong>⚠️ 但电压为220V，我们不提供变压器。</strong><br>
+                仅支持100V或110V的电器（如日本或美国的吹风机、直发夹板等）直接插上可能损坏甚至引发火灾，请务必确认电器上标注的电压。<br>
+                大部分手机充电器和笔记本电脑适配器支持100–240V，可以直接使用。</span>
+              <span class="ja"><strong>⚠️ ただし電圧は220Vで、変圧器はご用意していません。</strong><br>
+                100Vや110V専用の機器（日本やアメリカでお使いのドライヤー、ヘアアイロンなど）をそのまま差し込むと、故障や火災の危険があります。必ず機器に表示された電圧をご確認ください。<br>
+                スマートフォンの充電器やノートパソコンのアダプターはほとんどが100〜240V対応なので、そのままお使いいただけます。</span>
             </div>
           </div>
         </details>
 
         <details class="sub" id="faq-ac-remote">
-          <summary><span class="ko">에어컨 리모컨은 어디 있나요?</span><span class="en">Where is the air conditioner remote?</span></summary>
+          <summary><span class="ko">에어컨 리모컨은 어디 있나요?</span><span class="en">Where is the air conditioner remote?</span><span class="zh">空调遥控器在哪里？</span><span class="ja">エアコンのリモコンはどこにありますか？</span></summary>
           <div class="sub-body">
             <p>
               <span class="ko">에어컨 리모컨은 <strong>각 방 입구 벽에 하나씩 거치</strong>되어 있습니다.</span>
               <span class="en">There is <strong>one remote in each bedroom, mounted on the wall by the room entrance</strong>.</span>
+              <span class="zh"><strong>每间卧室各有一个遥控器，挂在房间入口处的墙上</strong>。</span>
+              <span class="ja">エアコンのリモコンは<strong>各部屋の入口の壁に1つずつ掛けてあります</strong>。</span>
             </p>
             <p>
               <span class="ko">거실에는 별도의 리모컨이 없습니다. 방에 있는 리모컨을 거실 에어컨 쪽으로 향하게 하고 조작해 주세요.</span>
               <span class="en">There is no separate remote in the living room. Point a bedroom remote at the living-room unit to control it.</span>
+              <span class="zh">客厅没有单独的遥控器。请将卧室的遥控器对准客厅的空调进行操作。</span>
+              <span class="ja">リビングには専用のリモコンはありません。部屋のリモコンをリビングのエアコンに向けて操作してください。</span>
             </p>
             <div class="note">
               <span class="ko">버튼별 사용법은 <a href="#aircon">가전 사용법</a>에서 확인하실 수 있습니다.</span>
               <span class="en">For what each button does, see <a href="#aircon">Appliances</a>.</span>
+              <span class="zh">各按钮的用法请参阅<a href="#aircon">电器使用说明</a>。</span>
+              <span class="ja">ボタンごとの使い方は<a href="#aircon">家電の使い方</a>をご覧ください。</span>
             </div>
           </div>
         </details>
 
         <details class="sub" id="faq-ac-modes">
-          <summary><span class="ko">방은 냉방, 거실은 난방처럼 따로 쓸 수 있나요?</span><span class="en">Can I cool one room and heat another?</span></summary>
+          <summary><span class="ko">방은 냉방, 거실은 난방처럼 따로 쓸 수 있나요?</span><span class="en">Can I cool one room and heat another?</span><span class="zh">可以一个房间制冷、另一个房间制热吗？</span><span class="ja">部屋は冷房、リビングは暖房のように別々に使えますか？</span></summary>
           <div class="sub-body">
             <p>
               <span class="ko">아니요. 방 2곳과 거실의 냉난방기 3대는 <strong>항상 같은 모드로만 작동</strong>합니다. 모두 냉방이거나 모두 난방으로 맞춰 주세요.</span>
               <span class="en">No. The three units in the two bedrooms and the living room <strong>always run in the same mode</strong>. Set them all to Cooling or all to Heating.</span>
+              <span class="zh">不可以。两间卧室和客厅的3台冷暖空调<strong>始终以同一模式运行</strong>。请全部设为制冷或全部设为制热。</span>
+              <span class="ja">いいえ。2つの部屋とリビングにある冷暖房機3台は<strong>常に同じモードでしか運転できません</strong>。すべて冷房、またはすべて暖房に設定してください。</span>
             </p>
             <p>
               <span class="ko">대신 <strong>온도는 기기마다 다르게</strong> 설정할 수 있습니다.</span>
               <span class="en">You can still <strong>set a different temperature</strong> on each unit.</span>
+              <span class="zh">不过，<strong>每台的温度可以分别设置</strong>。</span>
+              <span class="ja">その代わり、<strong>温度は機器ごとに別々に</strong>設定できます。</span>
             </p>
             <div class="note">
               <span class="ko">모드는 리모컨의 [운전선택] 버튼으로 바꿀 수 있습니다. 자세한 내용은 <a href="#aircon">가전 사용법</a>을 참고해 주세요.</span>
               <span class="en">Change the mode with the [Mode] button on the remote. See <a href="#aircon">Appliances</a> for details.</span>
+              <span class="zh">可用遥控器上的[运转选择]（운전선택）按钮切换模式。详情请参阅<a href="#aircon">电器使用说明</a>。</span>
+              <span class="ja">モードはリモコンの［運転選択］（운전선택）ボタンで切り替えられます。詳しくは<a href="#aircon">家電の使い方</a>をご覧ください。</span>
             </div>
           </div>
         </details>
 
         <details class="sub" id="faq-smoking">
-          <summary><span class="ko">어디서 흡연할 수 있나요?</span><span class="en">Where can I smoke?</span></summary>
+          <summary><span class="ko">어디서 흡연할 수 있나요?</span><span class="en">Where can I smoke?</span><span class="zh">在哪里可以吸烟？</span><span class="ja">どこでタバコを吸えますか？</span></summary>
           <div class="sub-body">
             <p>
               <span class="ko">건물 안은 객실과 복도를 포함해 <strong>전 구역 금연</strong>입니다.</span>
               <span class="en">The entire building, including rooms and hallways, is <strong>strictly non-smoking</strong>.</span>
+              <span class="zh">包括房间和走廊在内，整栋大楼<strong>全面禁烟</strong>。</span>
+              <span class="ja">客室や廊下を含め、建物内は<strong>全面禁煙</strong>です。</span>
             </p>
             <p>
               <span class="ko">흡연은 <strong>건물 현관 앞 외부</strong>에서 부탁드립니다. 주변에 주민들이 거주하고 있으니 꽁초는 꼭 수거해 주시고, 늦은 시간에는 조용히 해주세요.</span>
               <span class="en">Please smoke <strong>outside, in front of the building entrance</strong>. Neighbours live nearby, so please take your cigarette butts with you and keep noise down late at night.</span>
+              <span class="zh">吸烟请到<strong>大楼入口外面</strong>。附近有居民居住，请务必带走烟头，深夜请保持安静。</span>
+              <span class="ja">喫煙は<strong>建物の玄関前の屋外</strong>でお願いします。周辺には住民の方が暮らしていますので、吸い殻は必ずお持ち帰りいただき、夜遅くはお静かにお願いします。</span>
             </p>
           </div>
         </details>
 
-        <h3><span class="ko">교통</span><span class="en">Getting Here</span></h3>
+        <h3><span class="ko">교통</span><span class="en">Getting Here</span><span class="zh">交通</span><span class="ja">アクセス</span></h3>
 
         <details class="sub" id="faq-airport">
-          <summary><span class="ko">공항에서 어떻게 오나요?</span><span class="en">How do I get here from the airport?</span></summary>
+          <summary><span class="ko">공항에서 어떻게 오나요?</span><span class="en">How do I get here from the airport?</span><span class="zh">从机场怎么过来？</span><span class="ja">空港からはどう行けばいいですか？</span></summary>
           <div class="sub-body">
             <p>
               <span class="ko">지하철과 공항버스 6015번 경로는 <a href="#directions">오시는 길</a>에 자세히 안내되어 있습니다.</span>
               <span class="en">Subway and Airport Bus 6015 routes are covered in <a href="#directions">Getting Here</a>.</span>
+              <span class="zh">地铁和6015路机场巴士的路线详见<a href="#directions">交通指南</a>。</span>
+              <span class="ja">地下鉄と空港バス6015番のルートは<a href="#directions">アクセス</a>で詳しくご案内しています。</span>
             </p>
             <p>
               <span class="ko"><strong>공항 픽업 밴</strong>이 필요하시면 메시지로 말씀해 주세요. 저희가 직접 운영하지는 않지만 믿을 수 있는 기사님을 연결해 드립니다.</span>
               <span class="en">If you need an <strong>airport pickup van</strong>, just send us a message. We do not run it ourselves, but we can put you in touch with a driver we trust.</span>
+              <span class="zh">如需<strong>机场接送车</strong>，请发消息告诉我们。我们不直接经营，但可以为您介绍值得信赖的司机。</span>
+              <span class="ja"><strong>空港送迎バン</strong>が必要な場合は、メッセージでお知らせください。私たちが直接運営しているわけではありませんが、信頼できるドライバーをご紹介します。</span>
             </p>
             <div class="note">
               <span class="ko">요금은 <strong>인천공항 기준 보통 10만 원 정도</strong>입니다. 저희가 직접 정하는 요금이 아니어서 시기나 차량에 따라 달라질 수 있으니, 요청해 주시면 정확한 금액을 확인해 안내해 드리겠습니다.</span>
               <span class="en">The fare is <strong>usually around KRW 100,000 from Incheon Airport</strong>. We do not set the price, so it can vary by season and vehicle — ask us and we will confirm the exact amount for you.</span>
+              <span class="zh">费用<strong>从仁川机场出发一般约10万韩元</strong>。价格并非由我们制定，可能因时期和车型而有所不同——请联系我们，我们会为您确认准确金额。</span>
+              <span class="ja">料金は<strong>仁川空港からで通常10万ウォン程度</strong>です。私たちが決めている料金ではないため、時期や車両によって変わることがあります。ご依頼いただければ正確な金額を確認してご案内します。</span>
             </div>
           </div>
         </details>
 
-        <h3><span class="ko">가이드에서 바로 찾기</span><span class="en">More in this guide</span></h3>
+        <h3><span class="ko">가이드에서 바로 찾기</span><span class="en">More in this guide</span><span class="zh">在本指南中查找</span><span class="ja">このガイドで探す</span></h3>
         <ul class="jumplinks">
-          <li><a href="#waste">🗑️ <span class="ko">쓰레기는 어떻게 버리나요?</span><span class="en">How do I dispose of trash?</span><span class="go">›</span></a></li>
-          <li><a href="#parking">🅿️ <span class="ko">주차할 수 있나요?</span><span class="en">Where can I park?</span><span class="go">›</span></a></li>
-          <li><a href="#directions">📍 <span class="ko">주소가 어떻게 되나요?</span><span class="en">What is the address?</span><span class="go">›</span></a></li>
-          <li><a href="#nearby">🍽️ <span class="ko">근처에 식당이나 편의점이 있나요?</span><span class="en">Any restaurants or shops nearby?</span><span class="go">›</span></a></li>
-          <li><a href="#appliances">🎛️ <span class="ko">세탁기 · 건조기 · TV는 어떻게 쓰나요?</span><span class="en">How do I use the washer, dryer and TV?</span><span class="go">›</span></a></li>
+          <li><a href="#waste">🗑️ <span class="ko">쓰레기는 어떻게 버리나요?</span><span class="en">How do I dispose of trash?</span><span class="zh">垃圾怎么扔？</span><span class="ja">ゴミはどう捨てればいいですか？</span><span class="go">›</span></a></li>
+          <li><a href="#parking">🅿️ <span class="ko">주차할 수 있나요?</span><span class="en">Where can I park?</span><span class="zh">可以停车吗？</span><span class="ja">駐車はできますか？</span><span class="go">›</span></a></li>
+          <li><a href="#directions">📍 <span class="ko">주소가 어떻게 되나요?</span><span class="en">What is the address?</span><span class="zh">地址是什么？</span><span class="ja">住所はどこですか？</span><span class="go">›</span></a></li>
+          <li><a href="#nearby">🍽️ <span class="ko">근처에 식당이나 편의점이 있나요?</span><span class="en">Any restaurants or shops nearby?</span><span class="zh">附近有餐厅或便利店吗？</span><span class="ja">近くに飲食店やコンビニはありますか？</span><span class="go">›</span></a></li>
+          <li><a href="#appliances">🎛️ <span class="ko">세탁기 · 건조기 · TV는 어떻게 쓰나요?</span><span class="en">How do I use the washer, dryer and TV?</span><span class="zh">洗衣机、烘干机和电视怎么用？</span><span class="ja">洗濯機・乾燥機・テレビの使い方は？</span><span class="go">›</span></a></li>
         </ul>
 
       </div>
@@ -1512,15 +1735,19 @@
 
     <!-- ============ CONTACT ============ -->
     <details class="sec" id="contact" open>
-      <summary><span class="ico">💬</span><span class="ko">문의하기</span><span class="en">Need Assistance?</span></summary>
+      <summary><span class="ico">💬</span><span class="ko">문의하기</span><span class="en">Need Assistance?</span><span class="zh">需要帮助？</span><span class="ja">お問い合わせ</span></summary>
       <div class="sec-body">
         <p>
           <span class="ko">궁금한 점이 있으시면 <strong>Airbnb 또는 Booking.com 메시지</strong>로 편하게 연락 주세요.</span>
           <span class="en">Please feel free to contact us via <strong>Airbnb or Booking.com message</strong>.</span>
+          <span class="zh">如有任何疑问，欢迎通过<strong>Airbnb或Booking.com消息</strong>联系我们。</span>
+          <span class="ja">ご不明な点があれば、<strong>AirbnbまたはBooking.comのメッセージ</strong>でお気軽にご連絡ください。</span>
         </p>
         <p>
           <span class="ko">긴급한 상황에서는 아래 번호로 전화해 주세요.</span>
           <span class="en">For urgent matters, you may call us directly.</span>
+          <span class="zh">如有紧急情况，请直接拨打电话联系我们。</span>
+          <span class="ja">緊急の場合は、お電話で直接ご連絡ください。</span>
         </p>
         <div class="btnrow">
           <a class="btn primary" href="tel:+821022983100">📞 +82-10-2298-3100</a>
@@ -1539,8 +1766,8 @@
   <div class="chat-panel" id="chatPanel" hidden role="dialog" aria-modal="true" aria-labelledby="chatTitle">
     <div class="chat-head">
       <div>
-        <div class="t" id="chatTitle"><span class="ko">무엇이든 물어보세요</span><span class="en">Ask us anything</span></div>
-        <div class="s"><span class="ko">아랑재 안내 도우미</span><span class="en">Arangjae guide assistant</span></div>
+        <div class="t" id="chatTitle"><span class="ko">무엇이든 물어보세요</span><span class="en">Ask us anything</span><span class="zh">有问题尽管问</span><span class="ja">何でも聞いてください</span></div>
+        <div class="s"><span class="ko">아랑재 안내 도우미</span><span class="en">Arangjae guide assistant</span><span class="zh">Arangjae 指南助手</span><span class="ja">アランジェ案内アシスタント</span></div>
       </div>
       <button type="button" class="chat-close" id="chatClose" aria-label="Close">✕</button>
     </div>
@@ -1549,12 +1776,14 @@
 
     <form class="chat-form" id="chatForm">
       <textarea id="chatInput" rows="1" maxlength="1000" autocomplete="off"
-        data-ph-ko="궁금한 점을 입력하세요" data-ph-en="Type your question (日本語・中文 OK)"></textarea>
+        data-ph-ko="궁금한 점을 입력하세요" data-ph-en="Type your question" data-ph-zh="请输入您的问题" data-ph-ja="ご質問をどうぞ"></textarea>
       <button type="submit" class="chat-send" id="chatSend" aria-label="Send">↑</button>
     </form>
     <div class="chat-note">
       <span class="ko">안내문을 바탕으로 자동 응답합니다. 중요한 내용은 호스트에게 확인해 주세요.</span>
       <span class="en">Answers are generated from this guide. Please confirm important details with your host.</span>
+      <span class="zh">回答根据本指南自动生成。重要信息请向房东确认。</span>
+      <span class="ja">回答はこのガイドをもとに自動生成されます。重要な内容はホストにご確認ください。</span>
     </div>
   </div>
 
@@ -1568,16 +1797,18 @@
       var root = document.documentElement;
 
       /* ---- language ---- */
+      var LANGS = ['ko', 'en', 'zh', 'ja'];
+
       function setLang(lang) {
         root.setAttribute('data-lang', lang);
-        root.setAttribute('lang', lang);
+        root.setAttribute('lang', lang === 'zh' ? 'zh-Hans' : lang);
         document.querySelectorAll('[data-setlang]').forEach(function (b) {
           b.setAttribute('aria-pressed', String(b.dataset.setlang === lang));
         });
         try { localStorage.setItem('arangjae-guide-lang', lang); } catch (e) { }
       }
 
-      setLang(root.getAttribute('data-lang') === 'en' ? 'en' : 'ko');
+      setLang(LANGS.indexOf(root.getAttribute('data-lang')) >= 0 ? root.getAttribute('data-lang') : 'en');
 
       document.querySelectorAll('[data-setlang]').forEach(function (b) {
         b.addEventListener('click', function () { setLang(b.dataset.setlang); });
@@ -1642,23 +1873,6 @@
          예: 'https://arangjae-chat.내계정.workers.dev' */
       var CHAT_ENDPOINT = 'https://arangjae-chat.ilaony.workers.dev';
 
-      // 일본어·중국어 게스트: 이 가이드는 한/영뿐이라 안내 한 줄을 보여 주고,
-      // 동네 가이드(4개 국어)는 그 언어로 열리게 합니다.
-      (function cjkGuests() {
-        var site = null;
-        try { site = localStorage.getItem('arangjae-lang'); } catch (e) { }
-        var pref = (site === 'ja' || site === 'zh') ? site : (navigator.language || '').toLowerCase().slice(0, 2);
-        var NOTE = {
-          ja: 'このガイドは英語と韓国語でご案内しています。わからないことは、右下の 💬 チャットで日本語でも質問できます。',
-          zh: '本指南提供英文和韩文版本。如有疑问，可点击右下角的 💬 聊天，用中文提问。'
-        };
-        if (!NOTE[pref]) return;
-        var note = document.getElementById('langNote');
-        note.textContent = NOTE[pref];
-        note.hidden = false;
-        document.querySelectorAll('a.nbcard.en').forEach(function (a) { a.href = '../neighborhood/#' + pref; });
-      })();
-
       (function chatbot() {
         if (!CHAT_ENDPOINT) return; /* 주소가 없으면 아예 표시하지 않음 */
 
@@ -1673,12 +1887,35 @@
 
         var SUGGESTIONS = {
           ko: ['짐을 미리 맡길 수 있나요?', '체크인 몇 시부터인가요?', 'Wi-Fi 비밀번호가 뭔가요?', '쓰레기는 어떻게 버리나요?'],
-          en: ['Can I store my luggage early?', 'What time is check-in?', 'What is the Wi-Fi password?', 'How do I take out the trash?']
+          en: ['Can I store my luggage early?', 'What time is check-in?', 'What is the Wi-Fi password?', 'How do I take out the trash?'],
+          zh: ['可以提前寄存行李吗？', '几点可以入住？', 'Wi-Fi 密码是多少？', '垃圾怎么扔？'],
+          ja: ['荷物を先に預けられますか？', 'チェックインは何時からですか？', 'Wi-Fiのパスワードは？', 'ゴミはどう出せばいいですか？']
+        };
+
+        var MSG = {
+          hello: {
+            ko: '안녕하세요! 숙소에 관해 궁금한 점을 물어보세요. 체크인, 짐 보관, 가전 사용법, 주변 정보 모두 답해 드립니다.',
+            en: 'Hello! Ask me anything about your stay — check-in, luggage, appliances, the neighbourhood.',
+            zh: '您好！关于住宿有任何问题都可以问我——入住、行李寄存、家电使用、周边信息等。',
+            ja: 'こんにちは！チェックイン、荷物の預かり、家電の使い方、周辺情報など、ご滞在について何でもお尋ねください。'
+          },
+          empty: {
+            ko: '답변을 받지 못했습니다. 다시 시도해 주세요.',
+            en: 'Sorry, no answer came back. Please try again.',
+            zh: '没有收到回复，请再试一次。',
+            ja: '回答を受け取れませんでした。もう一度お試しください。'
+          },
+          error: {
+            ko: '오류가 발생했습니다. 호스트에게 직접 메시지를 보내주세요.',
+            en: 'Something went wrong. Please message your host directly.',
+            zh: '出现错误，请直接联系房东。',
+            ja: 'エラーが発生しました。ホストに直接メッセージをお送りください。'
+          }
         };
 
         fab.hidden = false;
 
-        function lang() { return root.getAttribute('data-lang') === 'en' ? 'en' : 'ko'; }
+        function lang() { var l = root.getAttribute('data-lang'); return LANGS.indexOf(l) >= 0 ? l : 'en'; }
 
         function syncPlaceholder() { input.placeholder = input.getAttribute('data-ph-' + lang()); }
         syncPlaceholder();
@@ -1697,9 +1934,7 @@
 
         function greet() {
           log.innerHTML = '';
-          bubble('bot', lang() === 'en'
-            ? 'Hello! Ask me anything about your stay — check-in, luggage, appliances, the neighbourhood. You can also ask in 日本語 or 中文.'
-            : '안녕하세요! 숙소에 관해 궁금한 점을 물어보세요. 체크인, 짐 보관, 가전 사용법, 주변 정보 모두 답해 드립니다.');
+          bubble('bot', MSG.hello[lang()]);
 
           var wrap = document.createElement('div');
           wrap.className = 'chat-sugg';
@@ -1810,15 +2045,11 @@
               history.push({ role: 'assistant', content: answer });
             } else {
               out.remove();
-              bubble('err', lang() === 'en'
-                ? 'Sorry, no answer came back. Please try again.'
-                : '답변을 받지 못했습니다. 다시 시도해 주세요.');
+              bubble('err', MSG.empty[lang()]);
             }
           }).catch(function (err) {
             out.remove();
-            bubble('err', (err && err.message) || (lang() === 'en'
-              ? 'Something went wrong. Please message your host directly.'
-              : '오류가 발생했습니다. 호스트에게 직접 메시지를 보내주세요.'));
+            bubble('err', (err && err.message) || MSG.error[lang()]);
           }).then(function () {
             busy = false;
             send.disabled = false;
@@ -1923,7 +2154,7 @@
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'copylink';
-        btn.innerHTML = '<span class="ko">🔗 링크 복사</span><span class="en">🔗 Copy link</span>';
+        btn.innerHTML = '<span class="ko">🔗 링크 복사</span><span class="en">🔗 Copy link</span><span class="zh">🔗 复制链接</span><span class="ja">🔗 リンクをコピー</span>';
         row.appendChild(btn);
         body.insertBefore(row, body.firstChild);
 
@@ -1931,10 +2162,10 @@
           var url = location.origin + location.pathname + '#' + id;
           copyText(url).then(function () {
             btn.classList.add('done');
-            btn.innerHTML = '<span class="ko">✓ 복사됨</span><span class="en">✓ Copied</span>';
+            btn.innerHTML = '<span class="ko">✓ 복사됨</span><span class="en">✓ Copied</span><span class="zh">✓ 已复制</span><span class="ja">✓ コピーしました</span>';
             setTimeout(function () {
               btn.classList.remove('done');
-              btn.innerHTML = '<span class="ko">🔗 링크 복사</span><span class="en">🔗 Copy link</span>';
+              btn.innerHTML = '<span class="ko">🔗 링크 복사</span><span class="en">🔗 Copy link</span><span class="zh">🔗 复制链接</span><span class="ja">🔗 リンクをコピー</span>';
             }, 1800);
           }, function () { window.prompt('', url); });
         });

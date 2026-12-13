@@ -73,13 +73,21 @@ async function loadGuide(ctx) {
   const res = await fetch(GUIDE_URL, { cf: { cacheTtl: GUIDE_CACHE_SECONDS } });
   if (!res.ok) throw new Error('가이드를 불러오지 못했습니다: ' + res.status);
 
-  const text = htmlToText(await res.text());
+  // 가이드에는 같은 내용이 한·영·중·일로 들어 있습니다. 중·일 사본은 빼고 읽어
+  // 토큰을 아낍니다. 챗봇은 한·영 본문만 보고도 중·일로 답할 수 있습니다.
+  const html = await new HTMLRewriter()
+    .on('.zh, .ja', { element(el) { el.remove(); } })
+    .transform(res)
+    .text();
+  const text = htmlToText(html);
   const toCache = new Response(text, {
     headers: { 'Cache-Control': `max-age=${GUIDE_CACHE_SECONDS}`, 'Content-Type': 'text/plain; charset=utf-8' },
   });
   ctx.waitUntil(cache.put(cacheKey, toCache.clone()));
   return text;
 }
+
+const LANG_LABELS = { ko: '한국어', en: 'English', zh: '中文', ja: '日本語' };
 
 function htmlToText(html) {
   const body = html.slice(Math.max(0, html.indexOf('<body')));
@@ -233,7 +241,7 @@ async function recordVisit(env, body) {
       if (typeof body.ref === 'string' && body.ref) {
         try { ref = new URL(body.ref).hostname.slice(0, 60); } catch { ref = ''; }
       }
-      const lang = body.lang === 'en' ? 'en' : 'ko';
+      const lang = ['ko', 'en', 'zh', 'ja'].includes(body.lang) ? body.lang : 'ko';
       await env.RATE.put(`vis:${stamp}`, '', { ...ttl, metadata: { ref, lang } });
     } else if (body.type === 'sections' && Array.isArray(body.opened)) {
       const opened = body.opened.filter((x) => SECTION_IDS.includes(x)).slice(0, SECTION_IDS.length);
@@ -390,7 +398,7 @@ ${table(['날짜', '방문'],
 <h2>언어</h2>
 ${table(['언어', '방문', '비율'],
   desc(byLang).map(([l, n]) =>
-    `<tr><td>${l === 'en' ? 'English' : '한국어'}</td><td class="n">${n}</td><td class="pct">${pct(n)}</td></tr>`))}
+    `<tr><td>${LANG_LABELS[l] || '한국어'}</td><td class="n">${n}</td><td class="pct">${pct(n)}</td></tr>`))}
 
 <h2>어디서 들어왔나</h2>
 ${table(['유입 경로', '방문', '비율'],
